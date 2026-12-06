@@ -1,398 +1,1894 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bot Buy | Tienda Oficial</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #5865F2; 
-            --secondary: #eb459e; 
-            --popular: #00d2ff; 
-            --warning: #ffca28;
-            --bg: #0b0915;
-            --card-bg: rgba(255, 255, 255, 0.03);
-            --text: #ffffff;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bot Buy - Servicios de Discord y Desarrollo Web</title>
+  <link rel="icon" type="image/png" href="Logo_pagina.png" />
+  <link rel="icon" type="image/png" href="Logo_pagina.png" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        /* --- PANTALLA DE CARGA --- */
-        #loader {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: #0b0915;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            transition: opacity 0.8s ease, visibility 0.8s;
-        }
+    :root {
+      --primary: #7c3aed;
+      --primary-light: #a78bfa;
+      --secondary: #c026d3;
+      --accent: #06b6d4;
+      --gold: #fbbf24;
+      --bg-deep: #1a1a2e;
+      --bg-card: rgba(30,30,46,0.8);
+      --border-glow: rgba(139,92,246,0.35);
+      --text-muted: rgba(196,167,255,0.65);
+      --text-bright: #fff;
+    }
 
-        .spinner {
-            width: 60px;
-            height: 60px;
-            border: 4px solid rgba(88, 101, 242, 0.1);
-            border-left-color: var(--primary);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin-bottom: 20px;
-            box-shadow: 0 0 15px rgba(88, 101, 242, 0.3);
-        }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .particle { display: none !important; }
+      .scroll-progress { display: none !important; }
+    }
 
-        .loader-text {
-            color: var(--primary);
-            font-family: 'Courier New', Courier, monospace;
-            font-weight: bold;
-            letter-spacing: 2px;
-            animation: pulse 1.5s infinite;
-        }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: 
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(124,58,237,0.15) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 40% at 80% 100%, rgba(192,38,211,0.1) 0%, transparent 50%),
+        radial-gradient(ellipse 50% 30% at 10% 80%, rgba(6,182,212,0.08) 0%, transparent 50%),
+        linear-gradient(135deg, #3b1a6e 0%, #2d1b69 25%, #1a1a2e 55%, #2d2d3f 80%, #3a3a4f 100%);
+      min-height: 100vh;
+      color: #fff;
+      overflow-x: hidden;
+    }
 
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    /* ── Particle System ── */
+    #particles-canvas {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
 
-        /* --- ESTILOS GENERALES --- */
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-        body { background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+    /* ── Scroll Progress Bar ── */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0; height: 3px;
+      background: linear-gradient(90deg, #7c3aed, #c026d3, #06b6d4);
+      background-size: 200% 100%;
+      animation: progressShift 3s linear infinite;
+      z-index: 1001;
+      transform-origin: left;
+      transform: scaleX(0);
+      box-shadow: 0 0 20px rgba(124,58,237,0.6), 0 0 40px rgba(192,38,211,0.4);
+    }
+    @keyframes progressShift { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
 
-        .bg-gradient {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: radial-gradient(circle at 50% -20%, rgba(88, 101, 242, 0.15), transparent),
-                        radial-gradient(circle at 0% 100%, rgba(235, 69, 158, 0.1), transparent);
-            z-index: -1;
-        }
+    /* ── Reveal Animations ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-left { transform: translateX(-60px); }
+    .reveal-left.visible { transform: translateX(0); }
+    .reveal-right { transform: translateX(60px); }
+    .reveal-right.visible { transform: translateX(0); }
+    .reveal-scale { transform: scale(0.9); }
+    .reveal-scale.visible { transform: scale(1); }
 
-        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+    /* Stagger delays */
+    .stagger-1 { transition-delay: 0.05s; }
+    .stagger-2 { transition-delay: 0.1s; }
+    .stagger-3 { transition-delay: 0.15s; }
+    .stagger-4 { transition-delay: 0.2s; }
+    .stagger-5 { transition-delay: 0.25s; }
+    .stagger-6 { transition-delay: 0.3s; }
+    .stagger-7 { transition-delay: 0.35s; }
+    .stagger-8 { transition-delay: 0.4s; }
 
-        header { text-align: center; margin-bottom: 60px; }
-        .logo-container img { width: 140px; filter: drop-shadow(0 0 10px rgba(88, 101, 242, 0.4)); margin-bottom: 15px; }
-        header h1 { font-size: 3.2rem; background: linear-gradient(to right, #fff, var(--primary)); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; }
+    /* Text reveal */
+    .text-reveal { overflow: hidden; }
+    .text-reveal span { display: inline-block; opacity: 0; transform: translateY(100%); transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+    .text-reveal.visible span { opacity: 1; transform: translateY(0); }
+    .text-reveal span:nth-child(1) { transition-delay: 0s; }
+    .text-reveal span:nth-child(2) { transition-delay: 0.05s; }
+    .text-reveal span:nth-child(3) { transition-delay: 0.1s; }
+    .text-reveal span:nth-child(4) { transition-delay: 0.15s; }
+    .text-reveal span:nth-child(5) { transition-delay: 0.2s; }
+    .text-reveal span:nth-child(6) { transition-delay: 0.25s; }
+    .text-reveal span:nth-child(7) { transition-delay: 0.3s; }
+    .text-reveal span:nth-child(8) { transition-delay: 0.35s; }
 
-        /* Grid y Cards */
-        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; margin-bottom: 60px; }
-        .card { background: var(--card-bg); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.08); border-radius: 24px; padding: 25px 15px; text-align: center; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; display: flex; flex-direction: column; }
-        .card:hover { transform: translateY(-8px); border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    /* ── Magnetic Button Effect ── */
+    .magnetic-btn {
+      position: relative;
+      transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      will-change: transform;
+    }
 
-        .badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 12px; font-size: 0.7rem; font-weight: bold; }
-        .badge-rec { background: var(--secondary); box-shadow: 0 0 10px var(--secondary); }
-        .badge-pop { background: var(--popular); box-shadow: 0 0 10px var(--popular); }
+    /* ── Floating Animation for Cards ── */
+    @keyframes floatSubtle {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-4px) rotate(0.3deg); }
+      75% { transform: translateY(2px) rotate(-0.2deg); }
+    }
+    .float-subtle { animation: floatSubtle 6s ease-in-out infinite; }
+    .float-subtle:nth-child(odd) { animation-delay: -2s; }
+    .float-subtle:nth-child(3n) { animation-delay: -4s; }
 
-        .price { font-size: 1.6rem; font-weight: bold; color: var(--warning); margin: 10px 0; }
-        .features { list-style: none; font-size: 0.85rem; color: #b9bbbe; margin-bottom: 20px; flex-grow: 1; }
-        .btn-buy { background: var(--primary); color: white; padding: 12px; border-radius: 12px; text-decoration: none; font-weight: 600; transition: 0.2s; }
+    /* ── Shimmer Effect ── */
+    .shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+    .shimmer::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%; width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .shimmer:hover::after { left: 200%; }
 
-        /* Botones de Info */
-        .info-buttons { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 40px; }
-        .btn-info { padding: 15px 30px; background: transparent; color: white; border-radius: 50px; cursor: pointer; font-weight: bold; transition: 0.3s; display: flex; align-items: center; gap: 10px; }
-        .btn-rules { border: 2px solid var(--primary); }
-        .btn-rules:hover { background: var(--primary); }
-        .btn-blacklist { border: 2px solid var(--warning); }
-        .btn-blacklist:hover { background: var(--warning); color: #000; }
+    /* ── Glow Pulse for Featured ── */
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 0 30px rgba(139,92,246,0.3), 0 0 60px rgba(139,92,246,0.15); }
+      50% { box-shadow: 0 0 40px rgba(139,92,246,0.5), 0 0 80px rgba(139,92,246,0.25); }
+    }
+    .glow-pulse { animation: glowPulse 3s ease-in-out infinite; }
 
-        /* Modales */
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); backdrop-filter: blur(10px); display: none; justify-content: center; align-items: center; z-index: 1000; }
-        .modal-content { background: #120f1d; width: 90%; max-width: 900px; max-height: 85vh; border-radius: 30px; padding: 40px; overflow-y: auto; border: 1px solid rgba(255, 255, 255, 0.1); position: relative; }
-        .modal-close { position: sticky; top: -20px; float: right; color: #ff4757; font-size: 2rem; cursor: pointer; }
-        .rule-card { background: rgba(255,255,255,0.02); padding: 20px; border-radius: 15px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.05); }
-        .rule-card h4 { color: var(--popular); margin-bottom: 10px; }
-        .highlight { color: var(--warning); font-weight: bold; }
+    /* ── Card Hover Lift ── */
+    .card {
+      will-change: transform, box-shadow, border-color;
+      transition: 
+        transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.4s ease;
+    }
+    .card:hover {
+      transform: translateY(-10px) scale(1.02);
+      border-color: rgba(167,139,250,0.6);
+    }
 
-        footer { text-align: center; padding: 60px; font-size: 0.9rem; color: #4f545c; }
+    /* ── Gradient Text Animation ── */
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #a78bfa, #e879f9, #06b6d4, #a78bfa);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradientShift 4s ease-in-out infinite;
+    }
 
-        /* Barra Diagonal Próximamente */
-        .ribbon {
-            position: absolute;
-            top: 25px;
-            right: -35px;
-            transform: rotate(45deg);
-            background: linear-gradient(135deg, var(--warning), #ff6b6b);
-            color: #000;
-            padding: 8px 40px;
-            font-size: 0.7rem;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            box-shadow: 0 3px 10px rgba(255, 193, 7, 0.3);
-            z-index: 10;
-        }
-    </style>
+    /* ── Focus Visible ── */
+    *:focus-visible {
+      outline: 2px solid #a78bfa;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    /* ── Scrollbar Styling ── */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(26,26,46,0.5); }
+    ::-webkit-scrollbar-thumb { 
+      background: linear-gradient(180deg, #7c3aed, #c026d3); 
+      border-radius: 4px; 
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #a78bfa, #e879f9); background-clip: content-box; }
+
+    /* ── Barra Superior de Normativa ── */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(135deg, rgba(124,58,237,0.95) 0%, rgba(91,33,182,0.95) 100%);
+      backdrop-filter: blur(20px);
+      border-bottom: 2px solid rgba(167,139,250,0.4);
+      box-shadow: 0 4px 20px rgba(124,58,237,0.3);
+      z-index: 1000;
+      padding: 16px 20px;
+    }
+
+    .top-bar-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .top-bar-title {
+      position: absolute;
+      left: 20px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-bar-title .icon {
+      font-size: 1.3rem;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .top-bar-btn {
+      padding: 12px 24px;
+      background: rgba(255,255,255,0.15);
+      border: 2px solid rgba(255,255,255,0.25);
+      border-radius: 12px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+      will-change: transform;
+    }
+
+    .top-bar-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s ease-in-out;
+    }
+
+    .top-bar-btn:hover::before {
+      left: 100%;
+    }
+
+    .top-bar-btn:hover {
+      background: rgba(255,255,255,0.25);
+      border-color: rgba(255,255,255,0.4);
+      color: #fff;
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    }
+
+    .top-bar-btn:active {
+      transform: translateY(0px) scale(1.02);
+    }
+
+    .top-bar-btn .btn-icon {
+      font-size: 1.1rem;
+    }
+
+    /* ── Loading Screen ── */
+    #loading {
+      position: fixed; inset: 0; z-index: 999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+      background: linear-gradient(135deg, #3b1a6e 0%, #2d1b69 30%, #1a1a2e 60%, #2d2d3f 100%);
+      transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+    }
+    #loading.hidden { opacity: 0; pointer-events: none; }
+
+    .loading-ring-container {
+      position: relative;
+      width: 140px;
+      height: 140px;
+    }
+
+    .loading-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      animation: ringSpin 3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    .loading-ring-1 {
+      border-top-color: #a78bfa;
+      border-right-color: #a78bfa;
+      animation-duration: 2.5s;
+    }
+    .loading-ring-2 {
+      inset: 15px;
+      border-top-color: #e879f9;
+      border-left-color: #e879f9;
+      animation-duration: 2s;
+      animation-direction: reverse;
+    }
+    .loading-ring-3 {
+      inset: 30px;
+      border-top-color: #06b6d4;
+      border-right-color: #06b6d4;
+      animation-duration: 1.5s;
+    }
+    @keyframes ringSpin { to { transform: rotate(360deg); } }
+
+    .loading-logo {
+      width: 100px;
+      height: 100px;
+      border-radius: 20px;
+      box-shadow: 
+        0 10px 40px rgba(124,58,237,0.4),
+        0 0 60px rgba(124,58,237,0.2),
+        inset 0 0 40px rgba(255,255,255,0.05);
+      animation: logoFloat 4s ease-in-out infinite, logoGlow 3s ease-in-out infinite alternate;
+      will-change: transform, opacity, filter;
+      z-index: 2;
+    }
+
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(2deg); }
+    }
+
+    @keyframes logoGlow {
+      0% { box-shadow: 0 10px 40px rgba(124,58,237,0.4), 0 0 60px rgba(124,58,237,0.2), inset 0 0 40px rgba(255,255,255,0.05); }
+      100% { box-shadow: 0 15px 50px rgba(124,58,237,0.6), 0 0 80px rgba(124,58,237,0.35), inset 0 0 60px rgba(255,255,255,0.1); }
+    }
+
+    .loading-logo.transitioning {
+      animation: logoExitSmooth 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes logoExitSmooth {
+      0%   { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); opacity: 1; filter: blur(0); }
+      40%  { transform: translate3d(0, 2vh, 0) scale(0.9) rotate(-10deg); opacity: 1; }
+      100% { transform: translate3d(0, -60vh, 0) scale(0.5) rotate(360deg); opacity: 0; filter: blur(4px); }
+    }
+
+    .loading-particles {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .loading-particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #a78bfa;
+      opacity: 0;
+      animation: particleRise 3s ease-in-out infinite;
+    }
+
+    @keyframes particleRise {
+      0% { transform: translateY(0) scale(0); opacity: 0; }
+      10% { opacity: 1; transform: translateY(-20px) scale(1); }
+      90% { opacity: 1; transform: translateY(-120px) scale(0.5); }
+      100% { opacity: 0; transform: translateY(-150px) scale(0); }
+    }
+
+    .loading-text { text-align: center; }
+    .loading-text h2 { font-size: 1.5rem; font-weight: 700; color: #fff; letter-spacing: 0.02em; }
+    .loading-text p { font-size: 0.75rem; color: rgba(196,167,255,0.6); margin-top: 4px; letter-spacing: 0.15em; text-transform: uppercase; }
+
+    .loading-bar {
+      width: 200px;
+      height: 4px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .loading-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #7c3aed, #c026d3, #06b6d4);
+      background-size: 200% 100%;
+      animation: barFill 2s cubic-bezier(0.4, 0, 0.2, 1) forwards, barShift 1.5s linear infinite;
+      border-radius: 999px;
+      box-shadow: 0 0 20px rgba(124,58,237,0.6);
+    }
+    @keyframes barFill { to { width: 100%; } }
+    @keyframes barShift { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+
+    .dots { display: flex; gap: 6px; }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #a78bfa;
+      animation: bounce 0.6s cubic-bezier(0.5, 0.05, 1, 0.5) infinite alternate;
+    }
+    .dot:nth-child(2) { animation-delay: 0.15s; }
+    .dot:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+
+    /* Añadimos una transición a los elementos secundarios para que se desvanezcan suavemente */
+    .spinner, .loading-text, .dots, .loading-ring-container, .loading-bar {
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      will-change: opacity, transform;
+    }
+
+    /* ── Layout ── */
+    .wrapper { position: relative; overflow: hidden; padding-top: 60px; }
+
+    .glow {
+      position: absolute; border-radius: 50%; pointer-events: none; filter: blur(80px);
+    }
+    .glow-1 { top: -120px; left: 25%; width: 380px; height: 380px; background: rgba(124,58,237,0.18); }
+    .glow-2 { top: 33%; right: -60px; width: 280px; height: 280px; background: rgba(162,28,175,0.12); }
+    .glow-3 { top: 65%; left: -40px; width: 260px; height: 260px; background: rgba(30,64,175,0.12); }
+    .glow-4 { bottom: 25%; right: 25%; width: 320px; height: 320px; background: rgba(8,145,178,0.08); }
+
+    .container { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 64px 20px; }
+
+    /* ── Hero ── */
+    .hero { text-align: center; margin-bottom: 56px; }
+
+    /* Animación fluida para el logo del Hero */
+    .hero-logo {
+      width: 80px; 
+      height: 80px; 
+      border-radius: 15px; 
+      margin-bottom: 20px; 
+      box-shadow: 0 8px 32px rgba(124,58,237,0.3);
+      opacity: 0;
+      transform: translateY(28px) scale(0.82) rotate(-12deg);
+      filter: blur(4px);
+      transition:
+        opacity 0.65s ease,
+        transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.9s ease;
+      will-change: transform, opacity, filter;
+    }
+
+    .hero-logo.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotate(0deg);
+      filter: blur(0);
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(139,92,246,0.18); border: 1px solid rgba(139,92,246,0.3);
+      border-radius: 999px; padding: 6px 18px; margin-bottom: 24px;
+    }
+    .badge-dot { width: 8px; height: 8px; border-radius: 50%; background: #a78bfa; animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .badge span:last-child { font-size: 0.8rem; color: #c4b5fd; font-weight: 500; letter-spacing: 0.04em; }
+
+    h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem); font-weight: 800; color: #fff; letter-spacing: -0.02em;
+      text-shadow: 0 0 40px rgba(167,139,250,0.4), 0 2px 8px rgba(0,0,0,0.4);
+      margin-bottom: 16px;
+    }
+    .hero-sub { color: rgba(196,167,255,0.75); font-size: 1.05rem; max-width: 480px; margin: 0 auto; line-height: 1.7; }
+    .discord-tag {
+      display: inline-flex; align-items: center; gap: 8px; margin-top: 16px;
+      color: rgba(156,163,175,1); font-size: 0.85rem;
+    }
+    .discord-tag span.pill {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 6px; padding: 2px 10px; font-weight: 600; color: #fff;
+    }
+
+    /* ── Section Divider ── */
+    .divider {
+      display: flex; align-items: center; gap: 16px; margin: 48px 0;
+    }
+    .divider-line {
+      flex: 1; height: 1px;
+      background: linear-gradient(to right, transparent, rgba(139,92,246,0.4), rgba(139,92,246,0.2));
+    }
+    .divider-line.rev { background: linear-gradient(to left, transparent, rgba(139,92,246,0.4), rgba(139,92,246,0.2)); }
+    .divider-label {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.28);
+      border-radius: 999px; padding: 6px 20px;
+    }
+    .divider-label span.dot2 { width: 6px; height: 6px; border-radius: 50%; background: #a78bfa; }
+    .divider-label span.txt { font-size: 0.7rem; font-weight: 700; color: #c4b5fd; letter-spacing: 0.15em; text-transform: uppercase; }
+
+    /* ── Section Header ── */
+    .section-header { margin-bottom: 28px; }
+    .section-header .sh-row { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+    .section-header .sh-icon { font-size: 1.5rem; }
+    .section-header h2 { font-size: 1.6rem; font-weight: 700; text-shadow: 0 0 20px rgba(167,139,250,0.25); }
+    .section-header p { color: rgba(196,167,255,0.55); font-size: 0.85rem; padding-left: 40px; }
+
+    /* ── Cards Grid ── */
+    .grid-5 { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; max-width: 620px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+
+/* ── Card ── */
+    .card {
+      position: relative; border-radius: 18px; border: 1px solid rgba(139,92,246,0.35);
+      background: linear-gradient(135deg, rgba(124,58,237,0.25) 0%, rgba(55,65,81,0.25) 100%);
+      backdrop-filter: blur(12px); padding: 24px;
+      display: flex; flex-direction: column; gap: 14px;
+      transition: 
+        transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.4s ease;
+      will-change: transform, box-shadow, border-color;
+      overflow: visible; /* Permite que los badges sobresalgan */
+    }
+    .card:hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 20px 40px rgba(139,92,246,0.25); }
+
+    .card.featured { box-shadow: 0 0 0 2px rgba(139,92,246,0.45); }
+    .card.premium  { box-shadow: 0 0 0 2px rgba(196,167,255,0.5); }
+    .card.advanced { box-shadow: 0 0 0 2px rgba(34,211,238,0.45); }
+
+    /* colored cards */
+    .card.blue  { background: linear-gradient(135deg, rgba(37,99,235,0.22) 0%, rgba(124,58,237,0.22) 100%); border-color: rgba(59,130,246,0.35); }
+    .card.teal  { background: linear-gradient(135deg, rgba(13,148,136,0.22) 0%, rgba(109,40,217,0.22) 100%); border-color: rgba(20,184,166,0.38); }
+    .card.cyan  { background: linear-gradient(135deg, rgba(8,145,178,0.22) 0%, rgba(124,58,237,0.22) 100%); border-color: rgba(34,211,238,0.4); }
+    .card.green { background: linear-gradient(135deg, rgba(4,120,87,0.22) 0%, rgba(109,40,217,0.22) 100%); border-color: rgba(52,211,153,0.35); }
+
+.card-badge {
+      position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+      font-size: 0.65rem; font-weight: 700; padding: 3px 14px; border-radius: 999px;
+      white-space: nowrap; letter-spacing: 0.08em; text-transform: uppercase; color: #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      z-index: 10; /* Asegura que esté por encima del contenido de la tarjeta */
+    }
+    .card-badge.popular  { background: #7c3aed; }
+    .card-badge.premium  { background: linear-gradient(to right, #a78bfa, #e879f9); }
+    .card-badge.advanced { background: linear-gradient(to right, #06b6d4, #14b8a6); }
+
+    .card-title { display: flex; align-items: center; gap: 10px; }
+    .card-title .icon { font-size: 1.8rem; }
+    .card-title h3 { font-size: 0.95rem; font-weight: 700; line-height: 1.3; }
+
+    .card-meta { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .card-meta .row { display: flex; align-items: flex-start; gap: 8px; }
+    .card-meta .row .em { font-size: 0.8rem; }
+    .card-meta .price { font-weight: 700; font-size: 1rem; color: #fff; }
+    .card-meta .sub   { font-size: 0.8rem; color: rgba(209,213,219,1); }
+    .card-meta .feat  { font-size: 0.72rem; color: rgba(209,213,219,0.85); line-height: 1.5; }
+    .card-meta .check { color: #a78bfa; font-size: 0.7rem; margin-top: 2px; flex-shrink: 0; }
+    .card-meta .note  { font-size: 0.7rem; color: rgba(196,167,255,0.8); line-height: 1.5; }
+
+    .card-sep { height: 1px; background: rgba(255,255,255,0.08); }
+
+    .btn-buy {
+      display: block; width: 100%; padding: 10px; border-radius: 12px;
+      background: linear-gradient(to right, #7c3aed, #c026d3);
+      color: #fff; font-weight: 700; font-size: 0.9rem; text-align: center;
+      text-decoration: none; border: none; cursor: pointer;
+      transition: filter 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+      will-change: transform, filter;
+    }
+    .btn-buy:hover { filter: brightness(1.15); box-shadow: 0 8px 20px rgba(124,58,237,0.45); transform: translateY(-2px); }
+    .btn-buy:active { transform: scale(0.95) translateY(0); }
+
+    /* ── Note Box ── */
+    .note-box {
+      margin-top: 20px; padding: 16px 18px;
+      background: rgba(234,179,8,0.08); border: 1px solid rgba(234,179,8,0.22);
+      border-radius: 14px; display: flex; align-items: flex-start; gap: 12px;
+    }
+    .note-box .pin { font-size: 1.1rem; flex-shrink: 0; }
+    .note-box p { font-size: 0.8rem; color: rgba(253,230,138,0.8); line-height: 1.7; }
+    .note-box strong { color: rgba(253,230,138,1); }
+
+    /* ── Public Bot ── */
+    .public-bot {
+      position: relative; border-radius: 20px;
+      border: 1px solid rgba(232,121,249,0.45);
+      background: linear-gradient(135deg, rgba(162,28,175,0.22) 0%, rgba(91,33,182,0.28) 100%);
+      backdrop-filter: blur(14px); padding: 36px;
+      box-shadow: 0 0 0 2px rgba(232,121,249,0.25);
+      transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.4s ease;
+      will-change: transform;
+      overflow: visible;
+    }
+    .public-bot:hover { transform: translateY(-4px) scale(1.015); box-shadow: 0 24px 50px rgba(232,121,249,0.3); }
+    .public-bot-badge {
+      position: absolute; top: -13px; left: 28px;
+      background: linear-gradient(to right, #d946ef, #7c3aed);
+      font-size: 0.65rem; font-weight: 700; padding: 4px 18px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.1em; color: #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      z-index: 10;
+    }
+
+    .pb-inner { display: flex; flex-wrap: wrap; gap: 28px; justify-content: space-between; align-items: flex-start; }
+    .pb-left { flex: 1; min-width: 260px; }
+    .pb-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+    .pb-heading .icon { font-size: 2.4rem; }
+    .pb-heading h3 { font-size: 1.6rem; font-weight: 800; }
+    .pb-heading p  { font-size: 0.8rem; color: rgba(240,171,252,0.6); }
+
+    .pb-features {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 24px;
+      margin-bottom: 56px;
+    }
+    .pb-feat {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.06); border-radius: 10px; padding: 8px 12px;
+      font-size: 0.82rem; color: rgba(229,231,235,1);
+    }
+
+    .pb-warn {
+      background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.22);
+      border-radius: 10px; padding: 10px 14px;
+      display: flex; align-items: flex-start; gap: 8px;
+      font-size: 0.75rem; color: rgba(254,202,202,0.8); line-height: 1.6;
+    }
+
+    .pb-right { display: flex; flex-direction: column; align-items: center; gap: 16px; flex-shrink: 0; }
+    .pb-price { text-align: center; }
+    .pb-price .label { font-size: 0.8rem; color: rgba(240,171,252,0.6); }
+    .pb-price .amount { font-size: 3rem; font-weight: 900; text-shadow: 0 0 20px rgba(232,121,249,0.5); line-height: 1; }
+    .pb-price .currency { font-size: 1.1rem; color: #f0abfc; font-weight: 600; }
+
+    .btn-buy-lg {
+      display: inline-block; padding: 12px 36px; border-radius: 14px;
+      background: linear-gradient(to right, #d946ef, #7c3aed);
+      color: #fff; font-weight: 700; font-size: 1rem; text-decoration: none;
+      transition: filter 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+      white-space: nowrap;
+      will-change: transform, filter;
+    }
+    .btn-buy-lg:hover { filter: brightness(1.15); box-shadow: 0 10px 24px rgba(217,70,239,0.4); transform: translateY(-2px); }
+    .btn-buy-lg:active { transform: scale(0.95) translateY(0); }
+
+    /* ── Footer ── */
+    .footer-link-row { text-align: center; margin-top: 60px; }
+    .footer-link {
+      color: #c4b5fd; font-size: 0.85rem; text-decoration: underline;
+      text-underline-offset: 4px; transition: color 0.3s ease;
+    }
+    .footer-link:hover { color: #fff; }
+
+    .footer {
+      margin-top: 48px; padding-top: 24px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      text-align: center;
+    }
+    .footer p { font-size: 0.72rem; color: rgba(107,114,128,1); letter-spacing: 0.05em; }
+
+    /* ── Modals ── */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.85); backdrop-filter: blur(15px);
+      display: none; justify-content: center; align-items: center;
+      z-index: 2000;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .modal-overlay.show { opacity: 1; }
+    .modal-content {
+      background: linear-gradient(135deg, rgba(30,30,46,0.95) 0%, rgba(45,45,63,0.95) 100%);
+      width: 90%; max-width: 900px; max-height: 85vh;
+      border-radius: 30px; padding: 40px; overflow-y: auto;
+      border: 1px solid rgba(139,92,246,0.3);
+      position: relative; box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+      transform: translateY(20px) scale(0.95);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .modal-overlay.show .modal-content { transform: translateY(0) scale(1); }
+    .modal-close {
+      position: sticky; top: -20px; float: right;
+      color: #ef4444; font-size: 2rem; cursor: pointer;
+      transition: color 0.2s, transform 0.2s;
+    }
+    .modal-close:hover { color: #f87171; transform: scale(1.1); }
+    .rule-card {
+      background: rgba(255,255,255,0.03); padding: 20px;
+      border-radius: 15px; margin-bottom: 15px;
+      border: 1px solid rgba(139,92,246,0.2);
+      backdrop-filter: blur(5px);
+      transition: transform 0.2s ease;
+    }
+    .rule-card:hover { transform: translateX(5px); background: rgba(255,255,255,0.05); }
+    .rule-card h4 { color: #e879f9; margin-bottom: 10px; font-size: 1.1rem; }
+    .highlight { color: #fbbf24; font-weight: bold; }
+
+    @media (max-width: 640px) {
+      .pb-features { grid-template-columns: 1fr; }
+      .grid-5 { grid-template-columns: 1fr 1fr; }
+      .top-bar-content { gap: 10px; }
+      .top-bar-btn { font-size: 0.75rem; padding: 6px 12px; }
+    }
+    @media (max-width: 400px) {
+      .grid-5 { grid-template-columns: 1fr; }
+    }
+
+    /* ── Sidebar Navigation ── */
+    .sidebar-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 3000;
+      background: linear-gradient(135deg, rgba(124,58,237,0.9) 0%, rgba(192,38,211,0.9) 100%);
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(124,58,237,0.4);
+      backdrop-filter: blur(10px);
+    }
+    .sidebar-toggle:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 25px rgba(124,58,237,0.6);
+    }
+    .sidebar-toggle:active {
+      transform: scale(0.95);
+    }
+    .hamburger-icon {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      width: 24px;
+      height: 18px;
+      justify-content: center;
+    }
+    .hamburger-icon span {
+      display: block;
+      height: 3px;
+      background: #fff;
+      border-radius: 2px;
+      transition: all 0.3s ease;
+    }
+    .sidebar-toggle.active .hamburger-icon span:nth-child(1) {
+      transform: rotate(45deg) translate(6px, 6px);
+    }
+    .sidebar-toggle.active .hamburger-icon span:nth-child(2) {
+      opacity: 0;
+    }
+    .sidebar-toggle.active .hamburger-icon span:nth-child(3) {
+      transform: rotate(-45deg) translate(6px, -6px);
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -320px;
+      width: 300px;
+      height: 100vh;
+      background: linear-gradient(135deg, rgba(30,30,46,0.98) 0%, rgba(45,45,63,0.98) 100%);
+      backdrop-filter: blur(20px);
+      border-right: 1px solid rgba(139,92,246,0.3);
+      transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 2999;
+      overflow-y: auto;
+      box-shadow: 4px 0 30px rgba(0,0,0,0.3);
+    }
+    .sidebar.active {
+      left: 0;
+    }
+    .sidebar-header {
+      padding: 30px 20px 20px;
+      border-bottom: 1px solid rgba(139,92,246,0.2);
+      background: rgba(139,92,246,0.05);
+    }
+    .sidebar-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #e879f9;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sidebar-subtitle {
+      font-size: 0.8rem;
+      color: rgba(209,213,219,0.7);
+    }
+    .sidebar-nav {
+      padding: 20px 0;
+    }
+    .sidebar-section {
+      margin-bottom: 25px;
+    }
+    .sidebar-section-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: rgba(139,92,246,0.8);
+      padding: 0 20px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-link {
+      display: block;
+      padding: 12px 20px;
+      color: rgba(229,231,235,0.9);
+      text-decoration: none;
+      transition: all 0.2s ease;
+      font-size: 0.9rem;
+      border-left: 3px solid transparent;
+    }
+    .sidebar-link:hover {
+      background: rgba(139,92,246,0.1);
+      color: #fff;
+      border-left-color: #8b5cf6;
+      padding-left: 25px;
+    }
+    .sidebar-link.active {
+      background: rgba(139,92,246,0.15);
+      color: #e879f9;
+      border-left-color: #e879f9;
+      font-weight: 600;
+    }
+    .sidebar-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      z-index: 2998;
+    }
+    .sidebar-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 280px;
+        left: -300px;
+      }
+    }
+
+    @keyframes pulse-badge {
+      0% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.05); }
+      100% { transform: translateX(-50%) scale(1); }
+    }
+  </style>
 </head>
 <body>
-
-<div id="loader">
-    <div class="spinner"></div>
-    <div class="loader-text">INICIANDO SISTEMAS...</div>
-</div>
-
-<div class="bg-gradient"></div>
-
-<div class="container">
-    <header>
-        <div class="logo-container">
-            <img src="Logo_pagina.png" alt="Bot Buy Logo">
-        </div>
-        <h1>BOT BUY</h1>
-        <p>Desarrollo Java por Pixel Alquimia Studios</p>
-    </header>
-
-    <div class="pricing-grid">
-        <div class="card">
-            <i class="fas fa-robot" style="font-size: 2rem; color: var(--primary); margin-bottom: 15px;"></i>
-            <h3>Bot Básico</h3>
-            <div class="price">80 Robux</div>
-            <ul class="features">
-                <li><i class="fas fa-check"></i> 5 Comandos</li>
-                <li><i class="fas fa-bolt"></i> Deploy Automático</li>
-            </ul>
-            <a href="https://discord.gg/U8EhjsnvKC" class="btn-buy">Comprar</a>
-        </div>
-
-        <div class="card">
-            <i class="fas fa-microchip" style="font-size: 2rem; color: var(--primary); margin-bottom: 15px;"></i>
-            <h3>Bot Medio</h3>
-            <div class="price">150 Robux</div>
-            <ul class="features">
-                <li><i class="fas fa-check"></i> 10 Comandos</li>
-                <li><i class="fas fa-bolt"></i> Deploy Automático</li>
-            </ul>
-            <a href="https://discord.gg/U8EhjsnvKC" class="btn-buy">Comprar</a>
-        </div>
-
-        <div class="card" style="border-color: var(--secondary);">
-            <div class="badge badge-rec">Recomendado</div>
-            <i class="fas fa-star" style="font-size: 2rem; color: var(--secondary); margin-bottom: 15px;"></i>
-            <h3>Intermedio</h3>
-            <div class="price">250 Robux</div>
-            <ul class="features">
-                <li><i class="fas fa-check"></i> 18 Comandos</li>
-                <li><i class="fas fa-bolt"></i> Deploy Automático</li>
-            </ul>
-            <a href="https://discord.gg/U8EhjsnvKC" class="btn-buy" style="background: var(--secondary);">Comprar</a>
-        </div>
-
-        <div class="card" style="border-color: var(--popular);">
-            <div class="badge badge-pop">Más Popular</div>
-            <i class="fas fa-rocket" style="font-size: 2rem; color: var(--popular); margin-bottom: 15px;"></i>
-            <h3>Avanzado</h3>
-            <div class="price">400 Robux</div>
-            <ul class="features">
-                <li><i class="fas fa-check"></i> 28 Comandos</li>
-                <li><i class="fas fa-bolt"></i> Deploy Automático</li>
-            </ul>
-            <a href="https://discord.gg/U8EhjsnvKC" class="btn-buy" style="background: var(--popular);">Comprar</a>
-        </div>
-
-        <div class="card">
-            <i class="fas fa-gem" style="font-size: 2rem; color: var(--primary); margin-bottom: 15px;"></i>
-            <h3>Bot Premium</h3>
-            <div class="price">650 Robux</div>
-            <ul class="features">
-                <li><i class="fas fa-check"></i> 48 Comandos</li>
-                <li><i class="fas fa-bolt"></i> Deploy Automático</li>
-                <li><i class="fas fa-shield-alt"></i> Seguridad Máxima</li>
-            </ul>
-            <a href="https://discord.gg/U8EhjsnvKC" class="btn-buy">Comprar</a>
-        </div>
-
-        <div class="card">
-            <i class="fas fa-server" style="font-size: 2rem; color: #4CAF50; margin-bottom: 15px;"></i>
-            <h3>🟢 Server Básico</h3>
-            <div class="price">120 Robux</div>
-            <ul class="features">
-                <li><i class="fas fa-check"></i> Estructura Completa</li>
-                <li><i class="fas fa-palette"></i> Identidad Básica</li>
-                <li><i class="fas fa-robot"></i> Bots Esenciales</li>
-                <li><i class="fas fa-shield-alt"></i> Logs y Bienvenidas</li>
-                <li><i class="fas fa-lock"></i> Permisos Básicos</li>
-            </ul>
-            <div class="ribbon">Próximamente</div>
-            <a href="https://discord.gg/U8EhjsnvKC" class="btn-buy" style="background: #4CAF50;">Comprar</a>
-        </div>
-
-        <div class="card">
-            <i class="fas fa-server" style="font-size: 2rem; color: #FF9800; margin-bottom: 15px;"></i>
-            <h3>🟡 Server Medio</h3>
-            <div class="price">200 Robux</div>
-            <ul class="features">
-                <li><i class="fas fa-check"></i> Todo lo Básico</li>
-                <li><i class="fas fa-shield-virus"></i> Anti-Raid</li>
-                <li><i class="fas fa-user-tag"></i> Auto-Roles</li>
-                <li><i class="fas fa-chart-line"></i> Sistema de Niveles</li>
-                <li><i class="fas fa-microphone"></i> Voz Dinámica</li>
-            </ul>
-            <div class="ribbon">Próximamente</div>
-            <a href="https://discord.gg/U8EhjsnvKC" class="btn-buy" style="background: #FF9800;">Comprar</a>
-        </div>
-
-        <div class="card" style="border-color: #f44336;">
-            <div class="badge" style="background: #f44336; box-shadow: 0 0 10px #f44336;">Combo Bot Buy</div>
-            <i class="fas fa-server" style="font-size: 2rem; color: #f44336; margin-bottom: 15px;"></i>
-            <h3>🔴 Server Avanzado</h3>
-            <div class="price">350 Robux</div>
-            <ul class="features">
-                <li><i class="fas fa-check"></i> Todo lo Medio</li>
-                <li><i class="fas fa-star"></i> Bot Básico Incluido</li>
-                <li><i class="fas fa-cog"></i> 5 Comandos Personalizados</li>
-                <li><i class="fas fa-plug"></i> Configuración Unify</li>
-                <li><i class="fas fa-link"></i> Integraciones Pro</li>
-                <li><i class="fas fa-headset"></i> Soporte VIP 7 días</li>
-            </ul>
-            <div class="ribbon">Próximamente</div>
-            <a href="https://discord.gg/U8EhjsnvKC" class="btn-buy" style="background: #f44336;">Comprar</a>
-        </div>
-
-        <div class="card">
-            <i class="fas fa-tachometer-alt" style="font-size: 2rem; color: #673AB7; margin-bottom: 15px;"></i>
-            <h3>📈 Dashboard Medio</h3>
-            <div class="price">500 Robux</div>
-            <ul class="features">
-                <li><i class="fas fa-check"></i> Todo lo Básico</li>
-                <li><i class="fas fa-plug"></i> Página con el Bot</li>
-                <li><i class="fas fa-chart-bar"></i> Página de Visualización</li>
-                <li><i class="fas fa-cogs"></i> 5 Sistemas Incluidos</li>
-                <li><i class="fas fa-gavel"></i> Sistema de Multas</li>
-                <li><i class="fas fa-id-card"></i> Registro de DNI</li>
-                <li><i class="fas fa-globe"></i> Hosting Gratuito</li>
-                <li><i class="fas fa-book"></i> Guía de Instalación</li>
-            </ul>
-            <a href="https://discord.gg/U8EhjsnvKC" class="btn-buy" style="background: #673AB7;">Comprar</a>
-        </div>
-
-        <div class="card">
-            <i class="fas fa-tachometer-alt" style="font-size: 2rem; color: #3F51B5; margin-bottom: 15px;"></i>
-            <h3>🚀 Dashboard Avanzado</h3>
-            <div class="price">750 Robux</div>
-            <ul class="features">
-                <li><i class="fas fa-check"></i> Todo lo Medio</li>
-                <li><i class="fas fa-infinity"></i> Sistemas Ilimitados</li>
-                <li><i class="fas fa-paint-brush"></i> Visualización CSS Mejorada</li>
-                <li><i class="fas fa-sync"></i> Próxima Actualización Gratis</li>
-                <li><i class="fas fa-code"></i> Códigos Incluidos</li>
-                <li><i class="fas fa-globe"></i> Hosting Gratuito</li>
-                <li><i class="fas fa-book"></i> Guía de Instalación</li>
-            </ul>
-            <a href="https://discord.gg/U8EhjsnvKC" class="btn-buy" style="background: #3F51B5;">Comprar</a>
-        </div>
+  <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation menu">
+    <div class="hamburger-icon">
+      <span></span>
+      <span></span>
+      <span></span>
     </div>
+  </button>
 
-    <div class="info-buttons">
-        <button class="btn-info btn-rules" onclick="openModal('modalRules')">
-            <i class="fas fa-gavel"></i> Normativa General
-        </button>
-        <button class="btn-info btn-blacklist" onclick="openModal('modalBlacklist')">
-            <i class="fas fa-user-slash"></i> Blacklist y Sanciones
-        </button>
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">
+        <span>🧭</span>
+        <span>Índice Bot Buy</span>
+      </div>
+      <div class="sidebar-subtitle">Navegación rápida</div>
     </div>
-
-    <div class="modal-overlay" id="modalRules">
-        <div class="modal-content">
-            <span class="modal-close" onclick="closeModal('modalRules')">&times;</span>
-            <h2 style="text-align: center; margin-bottom: 30px;">⚖️ Reglas del Servidor "Bot Buy"</h2>
-            <div class="rule-card"><h4>🚫 Prohibido Raidear</h4><p>No está permitido crear, vender o usar bots para atacar o interrumpir otros servidores.</p></div>
-            <div class="rule-card"><h4>🛡️ Responsabilidad del Comprador</h4><p>El uso de un bot adquirido es responsabilidad exclusiva del comprador. El equipo de “Bot Buy” no se hace responsable de usos indebidos.</p></div>
-            <div class="rule-card"><h4>🌐 Hosting</h4><p>No proporcionamos hosting. Recomendamos: WispByte (gratuito, sujeto a caídas).</p></div>
-            <div class="rule-card"><h4>🤝 Respeto</h4><p>Mantén un ambiente respetuoso. Las faltas serán sancionadas según su gravedad.</p></div>
-            <div class="rule-card"><h4>🔒 Privacidad</h4><p>Prohibido compartir datos propios o de terceros (direcciones, contraseñas, etc.).</p></div>
-            <div class="rule-card"><h4>📢 Spam y Flood</h4><p>Se prohíbe el envío masivo, publicidad no autorizada o mensajes repetitivos.</p></div>
-            <div class="rule-card"><h4>☣️ Software Malicioso</h4><p>No está permitido distribuir malware, spyware o bots que comprometan la seguridad.</p></div>
-            <div class="rule-card"><h4>📜 Términos de Discord</h4><p>Respeta obligatoriamente los Términos y Normas de Discord.</p></div>
-            <div class="rule-card"><h4>👥 Multicuentas</h4><p>No uses cuentas alternas para evadir sanciones o realizar estafas.</p></div>
-            <div class="rule-card"><h4>🚩 Reportes</h4><p>Si ves algo sospechoso, repórtalo inmediatamente al staff.</p></div>
-            <div class="rule-card"><h4>👮 Staff</h4><p>Las decisiones del staff son finales. Ignorar advertencias traerá sanciones directas.</p></div>
-            <div class="rule-card"><h4>🔞 Contenido +18</h4><p>NSFW, pornografía o enlaces +18 resultarán en kick o ban inmediato.</p></div>
-            <div class="rule-card"><h4>🛠️ Soporte Técnico</h4><p>1 mes de soporte técnico desde la entrega. Nuevos comandos: hasta 2 meses. Problemas críticos (no enciende) tienen soporte sin límite si el código es original.</p></div>
-            <div class="rule-card"><h4>🔗 Alianzas</h4><p>El staff que realice alianzas debe mantener los enlaces activos y actualizados.</p></div>
-            <div class="rule-card"><h4>👑 Owners Oficiales</h4><p>Owners: <span class="highlight">mayadivina2014</span> y <span class="highlight">nebulastriker0178</span>. Suplantarlos conlleva ban permanente.</p></div>
-            <div class="rule-card"><h4>🧠 Perfeccionismo Excesivo</h4><p>El staff intervendrá si la obsesión por la perfección causa estrés, retrasos o afecta negativamente el ambiente del servidor.</p></div>
-            <div class="rule-card"><h4>📸 Fines Publicitarios</h4><p>Tenemos permiso para usar capturas de interacciones del bot para publicidad (sin incluir datos privados).</p></div>
-            <div class="rule-card"><h4>💰 Pago Anticipado</h4><p>Ningún servicio será entregado antes del pago completo. No se realiza trabajo previo sin comprobante.</p></div>
-            <div class="rule-card"><h4>📉 Reembolsos</h4><p>No hay devoluciones tras la entrega. Solo se evalúa si el bot falla en funciones prometidas por error del desarrollador.</p></div>
-            <div class="rule-card"><h4>💻 Propiedad Intelectual</h4><p>El código es propiedad de "Bot Buy". Prohibido revender, redistribuir o modificar para uso comercial sin autorización.</p></div>
-            <div class="rule-card"><h4>⏰ Tiempos de Entrega</h4><p>Dependerán de la complejidad y carga de trabajo. Se informará antes del pago.</p></div>
-            <div class="rule-card"><h4>✍️ Créditos</h4><p>Prohibido eliminar, ocultar o modificar los créditos del autor dentro del bot.</p></div>
-            <div class="rule-card"><h4>⚠️ Insistencia</h4><p>Insistir en recibir el bot antes de pagar tras ser advertido resultará en sanción por "Hacer caso omiso al Staff".</p></div>
-            <div class="rule-card"><h4>⚙️ Personalización</h4><p>Toda modificación fuera del pedido original tendrá costo extra y requiere nueva aceptación de condiciones.</p></div>
-            <p style="text-align: center; color: var(--warning); padding: 20px;"><em>Bot Buy se reserva el derecho de modificar estas normas para garantizar la seguridad del servidor.</em></p>
+    
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">
+          <span>🤖</span>
+          <span>Productos</span>
         </div>
-    </div>
+        <a href="#bots" class="sidebar-link">Bots de Discord</a>
+        <a href="#web" class="sidebar-link">Páginas Web</a>
+        <a href="#dashboards" class="sidebar-link">Dashboards</a>
+        <a href="#bot-publico" class="sidebar-link">Bot Público</a>
+        <a href="#servers" class="sidebar-link">Servers de Discord</a>
+      </div>
 
-    <div class="modal-overlay" id="modalBlacklist">
-        <div class="modal-content">
-            <span class="modal-close" onclick="closeModal('modalBlacklist')">&times;</span>
-            <h2 style="text-align: center; margin-bottom: 10px;">🛡️ POLÍTICA DE BLACKLIST Y SANCIONES</h2>
-            <p style="text-align: center; color: var(--warning); margin-bottom: 30px;">Pixel Alquimia Studios</p>
-
-            <div class="rule-card">
-                <h4>1. Aplicación de la Normativa de Blacklist</h4>
-                <p>• <span class="highlight">Art. 1.1. Registro de Identidad:</span> Todo comprador debe proporcionar su nombre real e ID del servidor al abrir ticket.</p>
-                <p>• <span class="highlight">Art. 1.2. Falsificación de Datos:</span> Datos falsos anulan la venta de inmediato sin reembolso.</p>
-                <p>• <span class="highlight">Art. 1.3. Alcance de la Blacklist:</span> La Blacklist es permanente para el Owner y la ID del servidor; pierden todo derecho a soporte y compras.</p>
-            </div>
-
-            <div class="rule-card">
-                <h4>2. Sistema de Advertencias (Warns) y Timeout</h4>
-                <p>• <span class="highlight">Art. 2.1. Causas de Warn:</span> Uso indebido del bot, reclamos agresivos o traslados sin autorización.</p>
-                <p>• <span class="highlight">Art. 2.2. Acumulación de Warns:</span> 10 Warns = 2 semanas de Timeout.</p>
-                <p>• <span class="highlight">Art. 2.3. Restricciones:</span> En Timeout no se permiten compras ni soporte técnico.</p>
-            </div>
-
-            <div class="rule-card">
-                <h4>3. Vigencia de Soporte y Actualizaciones</h4>
-                <p>• <span class="highlight">Art. 3.1. Periodo Estándar:</span> 1 mes de soporte general y 2 meses para comandos nuevos.</p>
-                <p>• <span class="highlight">Art. 3.2. Soporte Extendido:</span> Extensión (1-2 meses) cuesta entre 50 a 70 Robux.</p>
-                <p>• <span class="highlight">Art. 3.3. Expiración:</span> Vencido el plazo, el desarrollador no tiene obligación de realizar traslados o ajustes.</p>
-            </div>
-
-            <div class="rule-card">
-                <h4>4. Protección del Usuario e Inmunidad de Blacklist</h4>
-                <p>• <span class="highlight">Art. 4.1. Criterios de Exclusión:</span> Solo se consideran problemas reales técnicos: Amenazas de daño, Intentos de raid o Doxxing.</p>
-                <p>• <span class="highlight">Art. 4.2. Invalidez de Reportes por Toxicidad:</span> No se tomará como válida la toxicidad en servidores ajenos como motivo de sanción.</p>
-                <p>• <span class="highlight">Art. 4.3. Cláusula de Irrefutabilidad:</span> Se requieren pruebas digitales irrefutables (logs/capturas sin editar). No se aplica sanción por chismes o presión de terceros.</p>
-            </div>
-
-            <div class="rule-card">
-                <h4>5. Conductas de Intimidación o Amenazas</h4>
-                <p><span class="highlight">Art. 5.1. Sanción Directa:</span> Cualquier amenaza de "acciones legales" por bienes virtuales resultará en **Blacklist Permanente Inmediata**.</p>
-            </div>
-
-            <div style="text-align: center; margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
-                <p><strong>Emitido por:</strong> Bot Buy & Pixel Alquimia Studios</p>
-            </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">
+          <span>📜</span>
+          <span>Normativa</span>
         </div>
-    </div>
+        <a href="#" class="sidebar-link" onclick="openModal('modalRules'); closeSidebar(); return false;">Normativa General</a>
+        <a href="#" class="sidebar-link" onclick="openModal('modalBlacklist'); closeSidebar(); return false;">Blacklist y Sanciones</a>
+        <a href="#" class="sidebar-link" onclick="openModal('modalSales'); closeSidebar(); return false;">Política de Ventas</a>
+      </div>
 
-    <footer>
-        <p>Owners: <strong>mayadivina2014</strong> & <strong>nebulastriker0178</strong></p>
-        <p>&copy; 2026 Bot Buy - Pixel Alquimia Studios</p>
-    </footer>
-</div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">
+          <span>🔗</span>
+          <span>Enlaces</span>
+        </div>
+        <a href="https://discord.gg/pC9nYDSTYv" target="_blank" class="sidebar-link">Servidor de Discord</a>
+        <a href="#footer" class="sidebar-link">Contacto</a>
+      </div>
+    </nav>
+  </div>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="scroll-progress" id="scrollProgress" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+
+  <div class="top-bar">
+    <div class="top-bar-title">
+      <img src="rules2.png" alt="Rules" class="icon" style="width: 24px; height: 24px; object-fit: contain;">
+      <span>Normativa Bot Buy</span>
+    </div>
+    <div class="top-bar-content">
+      <a href="#" class="top-bar-btn magnetic-btn" onclick="openModal('modalRules'); return false;">
+        <span class="btn-icon">⚖️</span>
+        <span>Normativa General</span>
+      </a>
+      <a href="#" class="top-bar-btn magnetic-btn" onclick="openModal('modalBlacklist'); return false;">
+        <span class="btn-icon">🛡️</span>
+        <span>Blacklist y Sanciones</span>
+      </a>
+      <a href="#" class="top-bar-btn magnetic-btn" onclick="openModal('modalSales'); return false;">
+        <span class="btn-icon">🛒</span>
+        <span>Política de Ventas</span>
+      </a>
+    </div>
+  </div>
+
+  <div id="loading">
+    <div class="loading-ring-container">
+      <div class="loading-ring loading-ring-1"></div>
+      <div class="loading-ring loading-ring-2"></div>
+      <div class="loading-ring loading-ring-3"></div>
+    </div>
+    <img src="Logo_pagina.png" alt="Bot Buy Logo" class="loading-logo" id="loadingLogo">
+    <div class="loading-particles" id="loadingParticles"></div>
+    <div class="loading-text">
+      <h2 class="text-reveal"><span>C</span><span>a</span><span>r</span><span>g</span><span>a</span><span>n</span><span>d</span><span>o</span> <span>s</span><span>e</span><span>r</span><span>v</span><span>i</span><span>c</span><span>i</span><span>o</span></h2>
+      <p class="text-reveal"><span>B</span><span>o</span><span>t</span> <span>B</span><span>u</span><span>y</span></p>
+    </div>
+    <div class="loading-bar">
+      <div class="loading-bar-fill" id="loadingBarFill"></div>
+    </div>
+    <div class="dots">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+  </div>
+
+  <div class="wrapper">
+    <canvas id="particles-canvas" aria-hidden="true"></canvas>
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
+    <div class="glow glow-4"></div>
+
+    <div class="container">
+
+      <div class="hero reveal">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 20px;">
+          <img src="Logo_pagina.png" alt="Bot Buy Logo" class="hero-logo" id="heroLogo">
+          <div class="badge">
+            <span class="badge-dot"></span>
+            <span>Servicio Activo</span>
+          </div>
+        </div>
+        <h1 class="gradient-text">Bot Buy</h1>
+        <p class="hero-sub reveal stagger-1">Elige el servicio que mejor se adapte a tus necesidades. Todos los pagos se realizan a través de nuestra tienda en Roblox.</p>
+        <div class="discord-tag reveal stagger-2">
+          <span>Pago a través de</span>
+          <span class="pill">Roblox</span>
+        </div>
+      </div>
+
+      <!-- ── Bots de Discord ── -->
+      <div id="bots" class="divider reveal">
+        <div class="divider-line"></div>
+        <div class="divider-label"><span class="dot2"></span><span class="txt">Bots de Discord</span><span class="dot2"></span></div>
+        <div class="divider-line rev"></div>
+      </div>
+
+      <div class="section-header reveal stagger-1">
+        <div class="sh-row"><span class="sh-icon">🤖</span><h2>Bots de Discord</h2></div>
+        <p>Automatiza tu servidor con comandos personalizados</p>
+      </div>
+
+      <div class="grid-5" id="botsGrid">
+        <div class="card premium reveal stagger-1 float-subtle shimmer" style="border: 2px solid rgba(255,215,0,0.6); box-shadow: 0 0 30px rgba(255,215,0,0.3);">
+          <span class="card-badge" style="background: linear-gradient(to right, #FFD700, #FFA500);">Ancla Premium</span>
+          <div class="card-title"><span class="icon">⚡</span><h3>Bot Legend</h3></div>
+          <div class="card-meta">
+            <div class="row"><span class="em">💰</span><span class="price">1200 Robux</span></div>
+            <div class="row"><span class="em">📋</span><span class="sub">60+ comandos</span></div>
+            <div class="row"><span class="check">✨</span><span class="note">Sistemas exclusivos y soporte prioritario</span></div>
+          </div>
+          <div class="card-sep"></div>
+          <a href="https://discord.gg/pC9nYDSTYv" target="_blank" class="btn-buy magnetic-btn">Solicitar Legend</a>
+        </div>
+
+        <div class="card premium reveal stagger-2 float-subtle shimmer">
+          <span class="card-badge premium">Premium</span>
+          <div class="card-title"><span class="icon">💎</span><h3>Bot Ultimate</h3></div>
+          <div class="card-meta">
+            <div class="row"><span class="em">💰</span><span class="price">850 Robux</span></div>
+            <div class="row"><span class="em">📋</span><span class="sub">45 comandos</span></div>
+            <div class="row"><span class="check">✨</span><span class="note">Comandos exclusivos y sistemas avanzados de integración</span></div>
+          </div>
+          <div class="card-sep"></div>
+          <a href="https://discord.gg/pC9nYDSTYv" target="_blank" class="btn-buy magnetic-btn">Obtener Ultimate</a>
+        </div>
+
+        <div class="card featured reveal stagger-3 float-subtle shimmer glow-pulse" style="transform: scale(1.05); box-shadow: 0 15px 40px rgba(139,92,246,0.4); border: 2px solid rgba(139,92,246,0.6);">
+          <span class="card-badge popular" style="background: linear-gradient(to right, #22c55e, #16a34a); animation: pulse-badge 2s infinite ease-in-out;">⭐ MÁS RECOMENDADO</span>
+          <div class="card-title"><span class="icon">🚀</span><h3>Bot Infinity</h3></div>
+          <div class="card-meta">
+            <div class="row"><span class="em">💰</span><span class="price">520 Robux</span></div>
+            <div class="row"><span class="em">📋</span><span class="sub">28 comandos</span></div>
+            <div class="row"><span class="check">✨</span><span class="note">Potencial ilimitado para tu servidor</span></div>
+          </div>
+          <div class="card-sep"></div>
+          <a href="https://discord.gg/pC9nYDSTYv" target="_blank" class="btn-buy magnetic-btn">Obtener Infinity</a>
+        </div>
+
+        <div class="card featured reveal stagger-4 float-subtle shimmer">
+          <span class="card-badge popular">Recomendado</span>
+          <div class="card-title"><span class="icon">🌱</span><h3>Bot Evolution</h3></div>
+          <div class="card-meta">
+            <div class="row"><span class="em">💰</span><span class="price">330 Robux</span></div>
+            <div class="row"><span class="em">📋</span><span class="sub">18 comandos</span></div>
+          </div>
+          <div class="card-sep"></div>
+          <a href="https://discord.gg/pC9nYDSTYv" target="_blank" class="btn-buy magnetic-btn">Obtener Evolution</a>
+        </div>
+
+        <div class="card reveal stagger-5 float-subtle shimmer">
+          <div class="card-title"><span class="icon">⭐</span><h3>Bot Starter</h3></div>
+          <div class="card-meta">
+            <div class="row"><span class="em">💰</span><span class="price">200 Robux</span></div>
+            <div class="row"><span class="em">📋</span><span class="sub">12 comandos</span></div>
+          </div>
+          <div class="card-sep"></div>
+          <a href="https://discord.gg/pC9nYDSTYv" target="_blank" class="btn-buy magnetic-btn">Obtener Starter</a>
+        </div>
+
+        <div class="card reveal stagger-6 float-subtle shimmer">
+          <div class="card-title"><span class="icon">💼</span><h3>Bot Core</h3></div>
+          <div class="card-meta">
+            <div class="row"><span class="em">💰</span><span class="price">100 Robux</span></div>
+            <div class="row"><span class="em">📋</span><span class="sub">8 comandos</span></div>
+          </div>
+          <div class="card-sep"></div>
+          <a href="https://discord.gg/pC9nYDSTYv" target="_blank" class="btn-buy magnetic-btn">Obtener Core</a>
+        </div>
+      </div>
+
+      <!-- ── Páginas Web ── -->
+      <div id="web" class="divider reveal">
+        <div class="divider-line"></div>
+        <div class="divider-label"><span class="dot2"></span><span class="txt">Sitios Web</span><span class="dot2"></span></div>
+        <div class="divider-line rev"></div>
+      </div>
+
+      <div class="section-header reveal stagger-1">
+        <div class="sh-row"><span class="sh-icon">💻</span><h2>Páginas Web</h2></div>
+        <p>Sitios en HTML y CSS, perfectos para portafolios y negocios</p>
+      </div>
+
+      <div class="grid-2" id="webGrid">
+        <div class="card blue reveal stagger-1 float-subtle shimmer">
+          <div class="card-title"><span class="icon">🌐</span><h3>Paquete Básico</h3></div>
+          <div class="card-meta">
+            <div class="row"><span class="em">💰</span><span class="price">130 Robux</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Página web sencilla en HTML</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Diseño estático básico</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Ideal para portafolios simples</span></div>
+          </div>
+          <div class="card-sep"></div>
+          <a href="https://discord.gg/pC9nYDSTYv" target="_blank" class="btn-buy magnetic-btn">Comprar</a>
+        </div>
+
+        <div class="card blue featured reveal stagger-2 float-subtle shimmer">
+          <span class="card-badge popular">Popular</span>
+          <div class="card-title"><span class="icon">🌐</span><h3>Paquete Medio Básico</h3></div>
+          <div class="card-meta">
+            <div class="row"><span class="em">💰</span><span class="price">230 Robux</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">HTML con diseño más elaborado</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Secciones adicionales (contacto, servicios…)</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Personalización de colores y tipografías</span></div>
+          </div>
+          <div class="card-sep"></div>
+          <a href="https://discord.gg/pC9nYDSTYv" target="_blank" class="btn-buy magnetic-btn">Comprar</a>
+        </div>
+      </div>
+
+      <div class="note-box">
+        <span class="pin">📌</span>
+        <p><strong>Nota importante:</strong> No ofrecemos hosting. Recomendamos <strong>GitHub Pages</strong> — gratis y fácil de configurar. Los proyectos son solo <strong>HTML y CSS</strong> (JavaScript mínimo si es necesario para el funcionamiento).</p>
+      </div>
+
+      <div class="note-box" style="background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.22);">
+        <span class="pin">💳</span>
+        <p><strong>¿Cómo comprar?</strong> Para adquirir cualquier producto:</p>
+        <p>1. Únete a nuestro servidor de Discord</p>
+        <p>2. Sigue las instrucciones en el canal: <a href="https://discord.com/channels/1324823773769236491/1326211395909582911/1481783434807349338" target="_blank" style="color: #22c55e; text-decoration: underline;">Guía de Compras</a></p>
+        <p>3. Usa el comando <code style="background: rgba(34,197,94,0.2); padding: 2px 6px; border-radius: 4px;">/link</code> del bot @Parcel en 🤖┊》bot-cmds</p>
+        <p>4. Haz clic en <code style="background: rgba(34,197,94,0.2); padding: 2px 6px; border-radius: 4px;">Visit the roblox Hub</code> y entra al juego para pagar</p>
+        <p><a href="https://www.roblox.com/es/games/114239814740083/Shop-Buy-Bot" target="_blank" style="color: #22c55e; text-decoration: underline; font-weight: bold;">🛒 Ir a la tienda de Roblox</a></p>
+      </div>
+
+      <!-- ── Dashboards ── -->
+      <div id="dashboards" class="divider reveal">
+        <div class="divider-line"></div>
+        <div class="divider-label"><span class="dot2"></span><span class="txt">Dashboards</span><span class="dot2"></span></div>
+        <div class="divider-line rev"></div>
+      </div>
+
+      <div class="section-header reveal stagger-1">
+        <div class="sh-row"><span class="sh-icon">📊</span><h2>Dashboards para Bots</h2></div>
+        <p>Paneles de control modernos y funcionales para tu bot</p>
+      </div>
+
+      <div class="grid-3" id="dashboardsGrid">
+        <div class="card green reveal stagger-1 float-subtle shimmer">
+          <div class="card-title"><span class="icon">🖥️</span><h3>Dashboard Básico</h3></div>
+          <div class="card-meta">
+            <div class="row"><span class="em">💰</span><span class="price">390 Robux</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Página estática de solo visualización</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Información del servidor o bot</span></div>
+          </div>
+          <div class="card-sep"></div>
+          <a href="https://discord.gg/pC9nYDSTYv" target="_blank" class="btn-buy magnetic-btn">Comprar</a>
+        </div>
+
+        <div class="card teal featured reveal stagger-2 float-subtle shimmer">
+          <span class="card-badge popular">Popular</span>
+          <div class="card-title"><span class="icon">🖥️</span><h3>Dashboard Medio</h3></div>
+          <div class="card-meta">
+            <div class="row"><span class="em">💰</span><span class="price">650 Robux</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Página del bot + visualización</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">5 sistemas incluidos</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Ej: Poner Multas, Registrar DNI…</span></div>
+          </div>
+          <div class="card-sep"></div>
+          <a href="https://discord.gg/pC9nYDSTYv" target="_blank" class="btn-buy magnetic-btn">Comprar</a>
+        </div>
+
+        <div class="card cyan advanced reveal stagger-3 float-subtle shimmer">
+          <span class="card-badge advanced">Avanzado</span>
+          <div class="card-title"><span class="icon">🖥️</span><h3>Dashboard Avanzado</h3></div>
+          <div class="card-meta">
+            <div class="row"><span class="em">💰</span><span class="price">980 Robux</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Sistemas ilimitados</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Todo lo del plan Medio</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">CSS mejorado</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Próxima actualización gratuita</span></div>
+          </div>
+          <div class="card-sep"></div>
+          <a href="https://discord.gg/pC9nYDSTYv" target="_blank" class="btn-buy magnetic-btn">Comprar</a>
+        </div>
+      </div>
+
+      <div class="note-box">
+        <span class="pin">📌</span>
+        <p>Todos los dashboards incluyen: <strong>código fuente completo</strong> y una <strong>guía de instalación</strong>.<br><strong>Hosting recomendado:</strong> <a href="https://render.com" target="_blank" style="color: #a78bfa; text-decoration: underline;">Render.com</a> o cualquier servicio similar que acepte <img src="nodejs.png" alt="Node.js" style="width: 20px; height: 20px; vertical-align: middle; margin: 0 2px;">Node.js <img src="npm.png" alt="npm" style="width: 32px; height: 20px; vertical-align: middle; margin: 0 2px;">npm.</p>
+      </div>
+
+      <!-- ── Bot Público ── -->
+      <div id="bot-publico" class="divider reveal">
+        <div class="divider-line"></div>
+        <div class="divider-label"><span class="dot2"></span><span class="txt">Bot Público</span><span class="dot2"></span></div>
+        <div class="divider-line rev"></div>
+      </div>
+
+      <div class="section-header reveal stagger-1">
+        <div class="sh-row"><span class="sh-icon">🌟</span><h2>Bot Público</h2></div>
+        <p>El paquete todo-en-uno para crear tu propio bot público</p>
+      </div>
+
+      <div class="public-bot reveal stagger-1 float-subtle shimmer">
+        <span class="public-bot-badge">Exclusivo</span>
+        <div class="pb-inner">
+          <div class="pb-left">
+            <div class="pb-heading">
+              <span class="icon">🤖</span>
+              <div><h3>Bot Nexus</h3><p>El paquete definitivo</p></div>
+            </div>
+            <div class="pb-features">
+              <div class="pb-feat">📋 35 comandos incluidos</div>
+              <div class="pb-feat">🖥️ Dashboard avanzado incluido</div>
+              <div class="pb-feat">🛠️ 2 meses de soporte general</div>
+              <div class="pb-feat">➕ Extra: 70 Robux / 5 comandos</div>
+            </div>
+            <div class="pb-warn">
+              <span>⚠️</span>
+              <span>No se proporciona hosting para el bot ni el dashboard (según normativa N°3).</span>
+            </div>
+          </div>
+          <div class="pb-right">
+            <div class="pb-price">
+              <div class="label">Precio total</div>
+              <div class="amount">1820</div>
+              <div class="currency">Robux</div>
+            </div>
+            <a href="https://discord.gg/pC9nYDSTYv" target="_blank" class="btn-buy-lg magnetic-btn">Comprar ahora</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="note-box" style="background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.22); margin-top: 30px;">
+        <span class="pin">📢</span>
+        <p><strong>Nota importante sobre cambios:</strong> Debido a dificultades técnicas con el proceso de verificación de bots de Discord, hemos decidido <strong>retirar permanentemente</strong> el servicio "Bot Verificado". Por este motivo, hemos eliminado esta característica del paquete Bot Público y <strong>reducido su precio de 1650 a 1400 Robux</strong> para reflejar los cambios. Agradecemos su comprensión.</p>
+      </div>
+
+      <!-- ── Servers de Discord ── -->
+      <div id="servers" class="divider reveal">
+        <div class="divider-line"></div>
+        <div class="divider-label"><span class="dot2"></span><span class="txt">Servers de Discord</span><span class="dot2"></span></div>
+        <div class="divider-line rev"></div>
+      </div>
+
+      <div class="section-header reveal stagger-1">
+        <div class="sh-row"><span class="sh-icon">🏢</span><h2>Servers de Discord</h2></div>
+        <p>Servidores completos con todo lo necesario para tu comunidad</p>
+      </div>
+
+      <div class="grid-3" id="serversGrid">
+        <div class="card reveal stagger-1 float-subtle shimmer" style="opacity: 0.85;">
+          <span class="card-badge" style="background: linear-gradient(to right, #f59e0b, #f97316);">Próximamente</span>
+          <div class="card-title"><span class="icon">🟢</span><h3>Server Básico</h3></div>
+          <div class="card-meta">
+            <div class="row"><span class="em">💰</span><span class="price">120 Robux</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Máximo 40 canales</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Decoración pre-determinada</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Logo y nombre personalizado</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Whitelist básica</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Roles: Ciudadano, Extranjero, etc.</span></div>
+          </div>
+          <div class="card-sep"></div>
+          <button class="btn-buy" style="background: linear-gradient(to right, #f59e0b, #f97316); cursor: not-allowed; opacity: 0.7;" disabled>Próximamente</button>
+        </div>
+
+        <div class="card reveal stagger-2 float-subtle shimmer" style="opacity: 0.85;">
+          <span class="card-badge" style="background: linear-gradient(to right, #f59e0b, #f97316);">Próximamente</span>
+          <div class="card-title"><span class="icon">🟡</span><h3>Server Medio</h3></div>
+          <div class="card-meta">
+            <div class="row"><span class="em">💰</span><span class="price">200 Robux</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Máximo 60 canales</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Decoración semi-personalizada</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Logo y nombre personalizado</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Whitelist avanzada</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Roles extendidos + administración</span></div>
+          </div>
+          <div class="card-sep"></div>
+          <button class="btn-buy" style="background: linear-gradient(to right, #f59e0b, #f97316); cursor: not-allowed; opacity: 0.7;" disabled>Próximamente</button>
+        </div>
+
+        <div class="card reveal stagger-3 float-subtle shimmer" style="opacity: 0.85;">
+          <span class="card-badge" style="background: linear-gradient(to right, #f59e0b, #f97316);">Próximamente</span>
+          <div class="card-title"><span class="icon">🔴</span><h3>Server Avanzado</h3></div>
+          <div class="card-meta">
+            <div class="row"><span class="em">💰</span><span class="price">350 Robux</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Máximo 100 canales</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Decoración totalmente personalizada</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Logo y nombre personalizado</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Whitelist premium</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Sistema completo de roles</span></div>
+            <div class="row"><span class="check">✓</span><span class="feat">Bot Básico incluido</span></div>
+          </div>
+          <div class="card-sep"></div>
+          <button class="btn-buy" style="background: linear-gradient(to right, #f59e0b, #f97316); cursor: not-allowed; opacity: 0.7;" disabled>Próximamente</button>
+        </div>
+      </div>
+
+      <div class="note-box" style="background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.22);">
+        <span class="pin">🔜</span>
+        <p><strong>Próximamente disponibles:</strong> Nuestros paquetes de Servers de Discord estarán disponibles muy pronto. Incluyen configuración completa, bots personalizados y sistemas avanzados para tu comunidad.</p>
+        <p style="margin-top: 15px;"><strong>🤖 ¿Quieres conocer los bots esenciales?</strong> <a href="bots-esenciales.html" target="_blank" style="color: #fbbf24; text-decoration: underline; font-weight: bold;">Ver lista de bots recomendados</a></p>
+      </div>
+
+      <!-- ── Producto Retirado ── -->
+      <div class="divider reveal">
+        <div class="divider-line"></div>
+        <div class="divider-label"><span class="dot2"></span><span class="txt">Producto Retirado</span><span class="dot2"></span></div>
+        <div class="divider-line rev"></div>
+      </div>
+
+      <div class="section-header reveal stagger-1">
+        <div class="sh-row"><span class="sh-icon">🚫</span><h2>Servicio Discontinuado</h2></div>
+        <p>Este producto ya no está disponible para venta</p>
+      </div>
+
+      <div class="public-bot reveal stagger-1" style="opacity: 0.6; filter: grayscale(0.8);">
+        <span class="public-bot-badge" style="background: linear-gradient(to right, #6b7280, #4b5563);">Retirado</span>
+        <div class="pb-inner">
+          <div class="pb-left">
+            <div class="pb-heading">
+              <span class="icon">🤖</span>
+              <div><h3 style="text-decoration: line-through;">Bot Verificado</h3><p style="color: #9ca3af;">Servicio discontinuado</p></div>
+            </div>
+            <div class="pb-features" style="opacity: 0.5;">
+              <div class="pb-feat">✅ Bot verificado por Discord</div>
+              <div class="pb-feat">🏷️ Badge oficial de verificación</div>
+              <div class="pb-feat">📋 Servicio completo incluido</div>
+              <div class="pb-feat">💰 Anteriormente: 200 Robux</div>
+            </div>
+            <div class="pb-warn" style="background: rgba(107,114,128,0.1); border: 1px solid rgba(107,114,128,0.3);">
+              <span>🚫</span>
+              <span>Este servicio ha sido retirado y ya no está disponible para compra.</span>
+            </div>
+          </div>
+          <div class="pb-right">
+            <div class="pb-price" style="opacity: 0.4;">
+              <div class="label">Precio anterior</div>
+              <div class="amount" style="text-decoration: line-through;">200</div>
+              <div class="currency">Robux</div>
+            </div>
+            <button class="btn-buy-lg" style="background: linear-gradient(to right, #6b7280, #4b5563); cursor: not-allowed; opacity: 0.5;" disabled>
+              No Disponible
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer link -->
+      <div class="footer-link-row">
+        <a href="https://discord.gg/pC9nYDSTYv" target="_blank" class="footer-link">
+          Unirse al servidor de Discord para consultas y compras →
+        </a>
+      </div>
+
+      <!-- Footer -->
+      <div id="footer" class="footer">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 12px;">
+          <p> &copy; Bot Buy &amp; Pixel Alquimia Studios</p>
+          <div style="display: flex; align-items: center; gap: 8px; opacity: 0.7;">
+            <span style="display: inline-block; font-size: 16px; color: #000000; background: #ffffff; border-radius: 4px; padding: 4px 8px; line-height: 1;">&copy;</span>
+            <span style="font-size: 0.75rem;">2026</span>
+          </div>
+          <p style="font-size: 0.7rem; opacity: 0.6; margin: 0;">
+            Emojis e imágenes obtenidos de <a href="https://emoji.gg" target="_blank" style="color: #a78bfa; text-decoration: underline;">emoji.gg</a>
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modal Normativa General -->
+  <div class="modal-overlay" id="modalRules">
+    <div class="modal-content">
+      <span class="modal-close" onclick="closeModal('modalRules')">&times;</span>
+      <h2 style="text-align: center; margin-bottom: 30px;"> 📜 Reglas del servidor "Bot Buy"</h2>
+      <div class="rule-card"><h4>Art. 1 - Prohibido crear o usar bots para raidear</h4><p>No está permitido crear, vender o usar bots para atacar o interrumpir otros servidores.</p></div>
+      <div class="rule-card"><h4>Art. 2 - Responsabilidad del comprador</h4><p>El uso de un bot adquirido es responsabilidad exclusiva del comprador. El equipo de "Bot Buy" no se hace responsable de usos indebidos.</p></div>
+      <div class="rule-card"><h4>Art. 3 - No ofrecemos hosting</h4><p>Este servidor no proporciona hosting. Recomendamos: WispByte (hosting gratuito, pero con posibles caídas).</p></div>
+      <div class="rule-card"><h4>Art. 4 - Respeto entre miembros</h4><p>Mantén un ambiente respetuoso. Las faltas serán sancionadas según su gravedad.</p></div>
+      <div class="rule-card"><h4>Art. 5 - Prohibido compartir información personal</h4><p>No compartas datos propios o de terceros (direcciones, contraseñas, etc.).</p></div>
+      <div class="rule-card"><h4>Art. 6 - No spam ni flood</h4><p>Se prohíbe el envío masivo, publicidad no autorizada o mensajes repetitivos.</p></div>
+      <div class="rule-card"><h4>Art. 7 - Prohibido compartir bots maliciosos</h4><p>No está permitido distribuir malware, spyware o bots que comprometan la seguridad.</p></div>
+      <div class="rule-card"><h4>Art. 8 - Cumple los Términos de Discord</h4><p>Respeta los Términos y Normas de Discord.</p></div>
+      <div class="rule-card"><h4>Art. 9 - Prohibido usar cuentas falsas o múltiples</h4><p>No uses cuentas alternas para evadir sanciones o realizar estafas.</p></div>
+      <div class="rule-card"><h4>Art. 10 - Reporta actividades sospechosas</h4><p>Si ves algo raro o fuera de norma, repórtalo al staff.</p></div>
+      <div class="rule-card"><h4>Art. 11 - Obedece al equipo de moderación</h4><p>Las decisiones del staff son finales. Ignorar advertencias traerá sanciones.</p></div>
+      <div class="rule-card"><h4>Art. 12 - Prohibido contenido +18</h4><p>NSFW, pornografía o enlaces +18 = kick o ban inmediato.</p></div>
+      <div class="rule-card"><h4>Art. 13 - Soporte limitado para bots comprados</h4><p>✔️ 1 mes de soporte técnico desde la entrega.<br>✔️ Nuevos comandos: hasta 2 meses después de la compra.<br>⚠️ Problemas críticos (no enciende/no responde) tendrán soporte sin límite, mientras el bot mantenga su versión original sin modificaciones externas.</p></div>
+      <div class="rule-card"><h4>Art. 14 - Responsabilidad en alianzas del staff</h4><p>El staff que haga alianzas debe mantener los enlaces activos y actualizados.</p></div>
+      <div class="rule-card"><h4>Art. 15 - Propietarios oficiales del servidor</h4><p>Owners: <span class="highlight">@Lyra</span> y <span class="highlight">@Makarov</span>.<br>🚫 Suplantar identidad = ban 2 semanas o permanente.<br>⚠️ Si es staff, será expulsado del equipo.</p></div>
+      <div class="rule-card"><h4>Art. 16 - Prohibido el perfeccionismo excesivo</h4><p>El perfeccionismo puede parecer positivo, pero cuando se vuelve obsesión causa estrés, retrasos y agotamiento.<br>🔹 Ejemplos:<br>• Procrastinar por miedo a fallar.<br>• Autoexigirse en exceso y nunca estar conforme.<br>• Evitar tareas nuevas para no equivocarse.<br>• Perderse en detalles mínimos.<br>• No delegar por pensar que "nadie lo hará bien".<br>👉 La meta es crear, colaborar y disfrutar, no buscar una perfección imposible.<br>El staff intervendrá si este comportamiento afecta al ambiente del servidor.</p></div>
+      <div class="rule-card"><h4>Art. 17 - Uso de contenido con fines publicitarios</h4><p>Los creadores de bots tienen permiso para usar capturas de mensajes o interacciones de sus bots con fines de publicidad, demostraciones o material para la tienda.<br>Esto no incluye conversaciones privadas ni datos personales.</p></div>
+      <div class="rule-card"><h4>Art. 18 - Pago obligatorio antes de recibir el producto</h4><p>Ningún bot o servicio será entregado antes del pago completo.<br>Todo pedido implica una compra confirmada y no se realizará ningún trabajo previo sin el comprobante correspondiente.</p></div>
+      <div class="rule-card"><h4>Art. 19 - Reembolsos y cancelaciones</h4><p>No se realizan devoluciones ni reembolsos en ningún caso una vez realizado el pago, sin excepciones.<br>Al comprar, el cliente acepta que el servicio es digital y personalizado, por lo que no aplica derecho a devolución.</p></div>
+      <div class="rule-card"><h4>Art. 20 - Propiedad del código y uso comercial</h4><p>El código de los bots vendidos sigue siendo propiedad de "Bot Buy", a menos que se indique lo contrario por escrito.<br>🚫 Está prohibido revender, redistribuir o modificar el bot para uso comercial sin autorización del creador.</p></div>
+      <div class="rule-card"><h4>Art. 21 - Tiempos de entrega</h4><p>El plazo de entrega dependerá de la complejidad del pedido y del tiempo disponible del creador.<br>Se informará al comprador antes del pago, y el tiempo puede variar si hay solicitudes adicionales o alta carga de trabajo.</p></div>
+      <div class="rule-card"><h4>Art. 22 - Créditos del creador</h4><p>El comprador no puede eliminar, ocultar ni modificar créditos del autor dentro del bot.<br>Respetar el trabajo ajeno es parte del trato.</p></div>
+      <div class="rule-card"><h4>Art. 23 - Pago antes de entrega</h4><p>Si un comprador insiste en que se cree o entregue el bot/producto antes de pagar, se le recordará varias veces que el pago debe realizarse primero.<br>En caso de continuar con la insistencia o ignorar las indicaciones del Staff, podrá ser sancionado bajo la norma "Hacer caso omiso al Staff."</p></div>
+      <div class="rule-card"><h4>Art. 24 - Cambios o personalizaciones</h4><p>Toda modificación o función adicional que no esté incluida en el pedido original podrá tener un costo extra.<br>El comprador será informado antes de realizar cualquier cambio, y el trabajo solo continuará una vez aceptadas las condiciones.</p></div>
+      <div class="rule-card"><h4>Art. 25 - Aviso importante</h4><p>El equipo de Bot Buy se reserva el derecho de modificar, actualizar o añadir normas en cualquier momento, con el fin de mantener un ambiente seguro y funcional dentro del servidor.<br>Al permanecer en este servidor, aceptas cumplir las normativas vigentes y futuras establecidas por el staff.</p></div>
+      <p style="text-align: center; color: #fbbf24; padding: 20px; margin-top: 30px;"><strong>📅 Última actualización: 13-03-2026 | Versión: 1.2.1<br>🛡️ Reglamento Interno de Bot Buy<br> Bot Buy & Pixel Alquimia Studios</strong></p>
+    </div>
+  </div>
+
+  <!-- Modal Blacklist y Sanciones -->
+  <div class="modal-overlay" id="modalBlacklist">
+    <div class="modal-content">
+      <span class="modal-close" onclick="closeModal('modalBlacklist')">&times;</span>
+      <h2 style="text-align: center; margin-bottom: 10px;"> 🛡️ POLÍTICA DE BLACKLIST Y SANCIONES</h2>
+      <p style="text-align: center; color: #fbbf24; margin-bottom: 30px;">Pixel Alquimia Studios</p>
+
+      <div class="rule-card">
+        <h4>1. Aplicación de la Normativa de Blacklist</h4>
+        <p>• <span class="highlight">Art. 1.1. Registro de Identidad:</span> Todo comprador debe proporcionar su nombre real e ID del servidor al abrir ticket.</p>
+        <p>• <span class="highlight">Art. 1.2. Falsificación de Datos:</span> Datos falsos anulan la venta de inmediato sin reembolso.</p>
+        <p>• <span class="highlight">Art. 1.3. Alcance de la Blacklist:</span> La Blacklist es permanente para el Owner y la ID del servidor; pierden todo derecho a soporte y compras.</p>
+      </div>
+
+      <div class="rule-card">
+        <h4>2. Sistema de Advertencias (Warns) y Timeout</h4>
+        <p>• <span class="highlight">Art. 2.1. Causas de Warn:</span> Uso indebido del bot, reclamos agresivos o traslados sin autorización.</p>
+        <p>• <span class="highlight">Art. 2.2. Acumulación de Warns:</span> 10 Warns = 2 semanas de Timeout.</p>
+        <p>• <span class="highlight">Art. 2.3. Restricciones:</span> En Timeout no se permiten compras ni soporte técnico.</p>
+      </div>
+
+      <div class="rule-card">
+        <h4>3. Vigencia de Soporte y Actualizaciones</h4>
+        <p>• <span class="highlight">Art. 3.1. Periodo Estándar:</span> 1 mes de soporte general y 2 meses para comandos nuevos.</p>
+        <p>• <span class="highlight">Art. 3.2. Soporte Extendido:</span> Extensión (1-2 meses) cuesta entre 50 a 70 Robux.</p>
+        <p>• <span class="highlight">Art. 3.3. Expiración:</span> Vencido el plazo, el desarrollador no tiene obligación de realizar traslados o ajustes.</p>
+      </div>
+
+      <div class="rule-card">
+        <h4>4. Protección del Usuario e Inmunidad de Blacklist</h4>
+        <p>• <span class="highlight">Art. 4.1. Criterios de Exclusión:</span> Solo se consideran problemas reales técnicos: Amenazas de daño, Intentos de raid o Doxxing.</p>
+        <p>• <span class="highlight">Art. 4.2. Invalidez de Reportes por Toxicidad:</span> No se tomará como válida la toxicidad en servidores ajenos como motivo de sanción.</p>
+        <p>• <span class="highlight">Art. 4.3. Cláusula de Irrefutabilidad:</span> Se requieren pruebas digitales irrefutables (logs/capturas sin editar). No se aplica sanción por chismes o presión de terceros.</p>
+      </div>
+
+      <div class="rule-card">
+        <h4>5. Conductas de Intimidación o Amenazas</h4>
+        <p><span class="highlight">Art. 5.1. Sanción Directa:</span> Cualquier amenaza de "acciones legales" por bienes virtuales resultará en **Blacklist Permanente Inmediata**.</p>
+      </div>
+
+      <div style="text-align: center; margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+        <p><strong>Emitido por:</strong> Bot Buy & Pixel Alquimia Studios</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Política de Ventas -->
+  <div class="modal-overlay" id="modalSales">
+    <div class="modal-content">
+      <span class="modal-close" onclick="closeModal('modalSales')">&times;</span>
+      <h2 style="text-align: center; margin-bottom: 30px;">🛒 POLÍTICA DE VENTA Y PRODUCTOS</h2>
+
+      <div class="rule-card">
+        <h4>💰 Precios y Descuentos</h4>
+        <p><strong>Precios Finales:</strong> Todos los costos establecidos en nuestro catálogo o tickets son finales y no están sujetos a negociación individual.</p>
+        <p><strong>Cupones y Rebajas:</strong> No existen códigos de descuento, rebajas por "amistad" ni promociones especiales a menos que el Owner las anuncie oficialmente en el canal de 📢┊》anuncio.</p>
+        <p><strong>Prohibición de Regateo:</strong> Solicitar descuentos por privado o insistir en una rebaja puede derivar en la cancelación del pedido por falta de respeto al trabajo del desarrollador.</p>
+      </div>
+
+      <div class="rule-card">
+        <h4>💳 Proceso de Pago</h4>
+        <p><strong>Pago por Adelantado:</strong> Ningún bot o servicio será entregado ni comenzará su desarrollo antes de recibir el pago completo.</p>
+        <p><strong>Validación:</strong> Es obligatorio adjuntar el comprobante de pago (Captura de pantalla clara) en el ticket correspondiente para procesar el pedido.</p>
+        <p><strong>Insistencia:</strong> Si un comprador insiste en la entrega previa al pago, será sancionado bajo la norma de "Hacer caso omiso al Staff".</p>
+      </div>
+
+      <div class="rule-card">
+        <h4>🛠️ Personalizaciones y Cambios</h4>
+        <p><strong>Alcance del Pedido:</strong> Toda función, comando o detalle no mencionado en la solicitud inicial se considerará como "Contenido Adicional".</p>
+        <p><strong>Costos Extra:</strong> Cualquier modificación o personalización extra tendrá un costo adicional que deberá ser abonado antes de realizar el cambio.</p>
+        <p><strong>Tiempos de Entrega:</strong> El plazo se informa antes del pago. Este tiempo puede variar si el cliente solicita cambios constantes o si hay una alta carga de trabajo técnica.</p>
+      </div>
+
+      <div class="rule-card">
+        <h4>⚠️ Aceptación de Condiciones</h4>
+        <p>Al realizar cualquier pago en Bot Buy, el cliente confirma automáticamente que ha leído, comprendido y acepta:</p>
+        <p>• La Normativa General.<br>• La Política de Blacklist.<br>• Esta Política de Venta.</p>
+        <p><strong>Nota:</strong> El desconocimiento de estas reglas no exime al usuario de su cumplimiento ni de las sanciones correspondientes.</p>
+      </div>
+
+      <div style="text-align: center; margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+        <p><strong>Emitido por:</strong> © Pixel Alquimia Studios & Bot Buy</p>
+      </div>
+    </div>
+  </div>
 
 <script>
-    window.addEventListener('load', function() {
-        const loader = document.getElementById('loader');
-        setTimeout(() => {
-            loader.style.opacity = '0';
-            loader.style.visibility = 'hidden';
-        }, 1500); 
-    });
-
-    function openModal(id) {
-        document.getElementById(id).style.display = 'flex';
-        document.body.style.overflow = 'hidden';
+    // Global sidebar function
+    function closeSidebar() {
+      const sidebarToggle = document.getElementById('sidebarToggle');
+      const sidebar = document.getElementById('sidebar');
+      const sidebarOverlay = document.getElementById('sidebarOverlay');
+      
+      if (sidebarToggle && sidebar && sidebarOverlay) {
+        sidebarToggle.classList.remove('active');
+        sidebar.classList.remove('active');
+        sidebarOverlay.classList.remove('active');
+      }
     }
 
-    function closeModal(id) {
-        document.getElementById(id).style.display = 'none';
-        document.body.style.overflow = 'auto';
-    }
+    document.addEventListener('DOMContentLoaded', () => {
+      const loadingLogo = document.getElementById('loadingLogo');
+      const loadingScreen = document.getElementById('loading');
+      const heroLogo = document.getElementById('heroLogo');
+      const loadingBarFill = document.getElementById('loadingBarFill');
+      const loadingParticles = document.getElementById('loadingParticles');
 
-    window.onclick = function(event) {
-        if (event.target.className === 'modal-overlay') {
-            event.target.style.display = 'none';
-            document.body.style.overflow = 'auto';
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const LOADING_START_DELAY = prefersReducedMotion ? 150 : 1100;
+      const LOADING_HIDE_DELAY = prefersReducedMotion ? 450 : 2550;
+
+      // ── Loading Particles Generation ──
+      function createLoadingParticles() {
+        if (prefersReducedMotion || !loadingParticles) return;
+        for (let i = 0; i < 15; i++) {
+          const particle = document.createElement('div');
+          particle.className = 'loading-particle';
+          particle.style.left = Math.random() * 100 + '%';
+          particle.style.animationDelay = Math.random() * 3 + 's';
+          particle.style.background = ['#a78bfa', '#e879f9', '#06b6d4', '#fbbf24'][Math.floor(Math.random() * 4)];
+          particle.style.width = particle.style.height = (Math.random() * 4 + 2) + 'px';
+          loadingParticles.appendChild(particle);
         }
-    }
+      }
+
+      function showHeroLogo() {
+        if (!heroLogo) return;
+        requestAnimationFrame(() => {
+          heroLogo.classList.add('visible');
+        });
+      }
+
+      function hideLoadingScreen() {
+        if (!loadingScreen) return;
+        loadingScreen.classList.add('hidden');
+      }
+
+      function startLoadingSequence() {
+        if (loadingLogo && !prefersReducedMotion) {
+          createLoadingParticles();
+          
+          // Animate loading bar
+          if (loadingBarFill) {
+            loadingBarFill.style.width = '100%';
+          }
+
+          loadingLogo.classList.add('transitioning');
+
+          // 1. Ocultar elementos secundarios
+          const secondaryElements = document.querySelectorAll('.loading-ring-container, .loading-text, .dots, .loading-bar');
+          secondaryElements.forEach((el, i) => {
+            setTimeout(() => {
+              el.style.opacity = '0';
+              el.style.transform = 'translateY(10px)';
+            }, i * 50);
+          });
+
+          // 2. Disparar animación del logo
+          setTimeout(() => {
+            loadingLogo.classList.add('transitioning');
+
+            // 3. Cuando el logo termina, ocultar loading y mostrar hero
+            setTimeout(() => {
+              hideLoadingScreen();
+              showHeroLogo();
+            }, 800);
+            
+          }, 600);
+
+        } else {
+          if (loadingBarFill) loadingBarFill.style.width = '100%';
+          setTimeout(() => {
+            hideLoadingScreen();
+            showHeroLogo();
+          }, LOADING_HIDE_DELAY);
+        }
+      }
+
+      if (prefersReducedMotion) {
+        if (loadingBarFill) loadingBarFill.style.width = '100%';
+        hideLoadingScreen();
+        showHeroLogo();
+      } else {
+        setTimeout(startLoadingSequence, LOADING_START_DELAY);
+      }
+
+      // ── Particle System ──
+      const canvas = document.getElementById('particles-canvas');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+      let particles = [];
+      let animationId = null;
+
+      function resizeCanvas() {
+        if (!canvas) return;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      class Particle {
+        constructor() {
+          this.reset();
+        }
+        reset() {
+          this.x = Math.random() * canvas.width;
+          this.y = Math.random() * canvas.height;
+          this.size = Math.random() * 2 + 0.5;
+          this.speedX = (Math.random() - 0.5) * 0.3;
+          this.speedY = (Math.random() - 0.5) * 0.3;
+          this.opacity = Math.random() * 0.5 + 0.1;
+          const colors = ['#a78bfa', '#e879f9', '#06b6d4', '#fbbf24', '#c4b5fd'];
+          this.color = colors[Math.floor(Math.random() * colors.length)];
+        }
+        update() {
+          this.x += this.speedX;
+          this.y += this.speedY;
+          if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+            this.reset();
+          }
+        }
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = this.color;
+          ctx.globalAlpha = this.opacity;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      function initParticles() {
+        if (!canvas || !ctx || prefersReducedMotion) return;
+        particles = [];
+        const count = Math.min(80, Math.floor((canvas.width * canvas.height) / 15000));
+        for (let i = 0; i < count; i++) {
+          particles.push(new Particle());
+        }
+      }
+
+      function animateParticles() {
+        if (!canvas || !ctx || prefersReducedMotion) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        // Draw connections
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 120) {
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.strokeStyle = particles[i].color;
+              ctx.globalAlpha = (1 - dist / 120) * 0.15;
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+              ctx.globalAlpha = 1;
+            }
+          }
+        }
+        animationId = requestAnimationFrame(animateParticles);
+      }
+
+      if (!prefersReducedMotion && canvas) {
+        resizeCanvas();
+        initParticles();
+        animateParticles();
+        window.addEventListener('resize', () => {
+          resizeCanvas();
+          initParticles();
+        });
+      }
+
+      // ── IntersectionObserver for Scroll Reveal ──
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            // Stagger children
+            const staggered = entry.target.querySelectorAll('.stagger-1, .stagger-2, .stagger-3, .stagger-4, .stagger-5, .stagger-6, .stagger-7, .stagger-8');
+            staggered.forEach((el, i) => {
+              setTimeout(() => el.classList.add('visible'), i * 50);
+            });
+            // Text reveal
+            const textReveals = entry.target.querySelectorAll('.text-reveal');
+            textReveals.forEach(tr => tr.classList.add('visible'));
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+      document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(el => {
+        revealObserver.observe(el);
+      });
+
+      // Also observe text-reveal elements directly
+      document.querySelectorAll('.text-reveal').forEach(el => {
+        revealObserver.observe(el);
+      });
+
+      // ── Magnetic Buttons ──
+      document.querySelectorAll('.magnetic-btn').forEach(btn => {
+        let rafId = null;
+        btn.addEventListener('mousemove', (e) => {
+          if (prefersReducedMotion) return;
+          // Usar offsetX/offsetY que son relativos al elemento y no cambian con transform
+          const x = e.offsetX - btn.offsetWidth / 2;
+          const y = e.offsetY - btn.offsetHeight / 2;
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(() => {
+            btn.style.transform = `translate(${x * 0.25}px, ${y * 0.25}px) scale(1.03)`;
+          });
+        });
+        btn.addEventListener('mouseleave', () => {
+          if (rafId) cancelAnimationFrame(rafId);
+          btn.style.transform = 'translate(0, 0) scale(1)';
+        });
+        btn.addEventListener('mousedown', () => {
+          btn.style.transform = 'translate(0, 0) scale(0.95)';
+        });
+        btn.addEventListener('mouseup', () => {
+          btn.style.transform = 'translate(0, 0) scale(1.03)';
+        });
+      });
+
+      // ── Scroll Progress Bar ──
+      const scrollProgress = document.getElementById('scrollProgress');
+      function updateScrollProgress() {
+        if (!scrollProgress) return;
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = (scrollTop / docHeight) * 100;
+        scrollProgress.style.transform = `scaleX(${progress / 100})`;
+        scrollProgress.setAttribute('aria-valuenow', Math.round(progress));
+      }
+      window.addEventListener('scroll', updateScrollProgress, { passive: true });
+      updateScrollProgress();
+
+      // ── Parallax Glows ──
+      const glows = document.querySelectorAll('.glow');
+      function updateParallax() {
+        if (prefersReducedMotion) return;
+        const scrollY = window.scrollY;
+        glows.forEach((glow, i) => {
+          const speed = 0.1 + i * 0.05;
+          glow.style.transform = `translateY(${scrollY * speed}px)`;
+        });
+      }
+      window.addEventListener('scroll', updateParallax, { passive: true });
+
+      // ── Card Tilt Effect ──
+      document.querySelectorAll('.card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          if (prefersReducedMotion) return;
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const centerX = rect.width / 2;
+          const centerY = rect.height / 2;
+          const rotateX = (y - centerY) / 20;
+          const rotateY = (centerX - x) / 20;
+          card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-10px) scale(1.02)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0) scale(1)';
+        });
+      });
+
+      function updateBodyScrollLock() {
+        const anyOpen = document.querySelector('.modal-overlay.show');
+        document.body.style.overflow = anyOpen ? 'hidden' : '';
+      }
+
+      window.openModal = function (id) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+
+        modal.style.display = 'flex';
+        requestAnimationFrame(() => {
+          modal.classList.add('show');
+        });
+
+        updateBodyScrollLock();
+      };
+
+      window.closeModal = function (id) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+
+        modal.classList.remove('show');
+
+        setTimeout(() => {
+          modal.style.display = 'none';
+          updateBodyScrollLock();
+        }, 300);
+      };
+
+      document.addEventListener('click', (event) => {
+        const target = event.target;
+
+        if (
+          target &&
+          target.classList &&
+          target.classList.contains('modal-overlay') &&
+          target.classList.contains('show')
+        ) {
+          const id = target.id;
+          window.closeModal(id);
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          const openModal = document.querySelector('.modal-overlay.show');
+          if (openModal) {
+            window.closeModal(openModal.id);
+          }
+        }
+      });
+
+      // Sidebar functionality
+      const sidebarToggle = document.getElementById('sidebarToggle');
+      const sidebar = document.getElementById('sidebar');
+      const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+      function toggleSidebar() {
+        sidebarToggle.classList.toggle('active');
+        sidebar.classList.toggle('active');
+        sidebarOverlay.classList.toggle('active');
+      }
+
+      sidebarToggle.addEventListener('click', toggleSidebar);
+      sidebarOverlay.addEventListener('click', closeSidebar);
+
+      // Close sidebar on escape key
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && sidebar.classList.contains('active')) {
+          closeSidebar();
+        }
+      });
+
+      // Smooth scroll for sidebar links
+      document.querySelectorAll('.sidebar-link[href^="#"]').forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const targetId = link.getAttribute('href').substring(1);
+          const targetElement = document.getElementById(targetId);
+          
+          if (targetElement) {
+            targetElement.scrollIntoView({
+              behavior: 'smooth',
+              block: 'start'
+            });
+            closeSidebar();
+          }
+        });
+      });
+
+      // Update active sidebar link on scroll
+      function updateActiveLink() {
+        const sections = document.querySelectorAll('div[id]');
+        const sidebarLinks = document.querySelectorAll('.sidebar-link[href^="#"]');
+        
+        let currentSection = '';
+        sections.forEach(section => {
+          const sectionTop = section.offsetTop;
+          const sectionHeight = section.offsetHeight;
+          if (window.scrollY >= sectionTop - 100) {
+            currentSection = section.getAttribute('id');
+          }
+        });
+
+        sidebarLinks.forEach(link => {
+          link.classList.remove('active');
+          if (link.getAttribute('href') === `#${currentSection}`) {
+            link.classList.add('active');
+          }
+        });
+      }
+
+      window.addEventListener('scroll', updateActiveLink, { passive: true });
+      updateActiveLink();
+
+      // ── Smooth scroll for all anchor links ──
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+          const targetId = this.getAttribute('href');
+          if (targetId === '#') return;
+          const target = document.querySelector(targetId);
+          if (target) {
+            e.preventDefault();
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            history.pushState(null, '', targetId);
+          }
+        });
+      });
+    });
 </script>
 
 </body>

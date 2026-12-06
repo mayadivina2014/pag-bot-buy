@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bots Esenciales - Bot Buy</title>
+    <link rel="icon" type="image/png" href="Logo_pagina.png">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+          --primary: #7c3aed;
+          --primary-light: #a78bfa;
+          --secondary: #c026d3;
+          --accent: #06b6d4;
+          --gold: #fbbf24;
+          --green: #22c55e;
+          --orange: #f59e0b;
+          --bg-deep: #1a1a2e;
+          --bg-card: rgba(30,30,46,0.9);
+          --border-glow: rgba(139,92,246,0.35);
+          --text-muted: rgba(196,167,255,0.65);
+          --text-bright: #fff;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+          }
+          .particle { display: none !important; }
+          .scroll-progress { display: none !important; }
+          #particles-canvas { display: none !important; }
+          #loading { display: none !important; }
+        }
+
+        body {
+          font-family: 'Inter', system-ui, sans-serif;
+          background: 
+            radial-gradient(ellipse 80% 50% at 50% -20%, rgba(124,58,237,0.15) 0%, transparent 50%),
+            radial-gradient(ellipse 60% 40% at 80% 100%, rgba(192,38,211,0.1) 0%, transparent 50%),
+            radial-gradient(ellipse 50% 30% at 10% 80%, rgba(6,182,212,0.08) 0%, transparent 50%),
+            linear-gradient(135deg, #1e1e2e 0%, #2d2d3f 50%, #1a1a2e 100%);
+          min-height: 100vh;
+          color: #e5e7eb;
+          line-height: 1.6;
+          overflow-x: hidden;
+        }
+
+        /* ── Particle System ── */
+        #particles-canvas {
+          position: fixed;
+          top: 0; left: 0; width: 100%; height: 100%;
+          pointer-events: none;
+          z-index: 0;
+          opacity: 0.5;
+        }
+
+        /* ── Scroll Progress Bar ── */
+        .scroll-progress {
+          position: fixed;
+          top: 0; left: 0; height: 3px;
+          background: linear-gradient(90deg, #7c3aed, #c026d3, #06b6d4);
+          background-size: 200% 100%;
+          animation: progressShift 3s linear infinite;
+          z-index: 1001;
+          transform-origin: left;
+          transform: scaleX(0);
+          box-shadow: 0 0 20px rgba(124,58,237,0.6), 0 0 40px rgba(192,38,211,0.4);
+        }
+        @keyframes progressShift { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+
+        /* ── Reveal Animations ── */
+        .reveal {
+          opacity: 0;
+          transform: translateY(40px);
+          transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .reveal-left { transform: translateX(-60px); }
+        .reveal-left.visible { transform: translateX(0); }
+        .reveal-right { transform: translateX(60px); }
+        .reveal-right.visible { transform: translateX(0); }
+        .reveal-scale { transform: scale(0.9); }
+        .reveal-scale.visible { transform: scale(1); }
+
+        .stagger-1 { transition-delay: 0.05s; }
+        .stagger-2 { transition-delay: 0.1s; }
+        .stagger-3 { transition-delay: 0.15s; }
+        .stagger-4 { transition-delay: 0.2s; }
+        .stagger-5 { transition-delay: 0.25s; }
+        .stagger-6 { transition-delay: 0.3s; }
+        .stagger-7 { transition-delay: 0.35s; }
+        .stagger-8 { transition-delay: 0.4s; }
+
+        .text-reveal { overflow: hidden; }
+        .text-reveal span { display: inline-block; opacity: 0; transform: translateY(100%); transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .text-reveal.visible span { opacity: 1; transform: translateY(0); }
+        .text-reveal span:nth-child(1) { transition-delay: 0s; }
+        .text-reveal span:nth-child(2) { transition-delay: 0.03s; }
+        .text-reveal span:nth-child(3) { transition-delay: 0.06s; }
+        .text-reveal span:nth-child(4) { transition-delay: 0.09s; }
+        .text-reveal span:nth-child(5) { transition-delay: 0.12s; }
+        .text-reveal span:nth-child(6) { transition-delay: 0.15s; }
+        .text-reveal span:nth-child(7) { transition-delay: 0.18s; }
+        .text-reveal span:nth-child(8) { transition-delay: 0.21s; }
+        .text-reveal span:nth-child(9) { transition-delay: 0.24s; }
+        .text-reveal span:nth-child(10) { transition-delay: 0.27s; }
+
+        /* ── Magnetic Button Effect ── */
+        .magnetic-btn {
+          position: relative;
+          transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+          will-change: transform;
+        }
+
+        /* ── Floating Animation for Cards ── */
+        @keyframes floatSubtle {
+          0%, 100% { transform: translateY(0) rotate(0deg); }
+          25% { transform: translateY(-4px) rotate(0.3deg); }
+          75% { transform: translateY(2px) rotate(-0.2deg); }
+        }
+        .float-subtle { animation: floatSubtle 6s ease-in-out infinite; }
+        .float-subtle:nth-child(odd) { animation-delay: -2s; }
+        .float-subtle:nth-child(3n) { animation-delay: -4s; }
+
+        /* ── Shimmer Effect ── */
+        .shimmer {
+          position: relative;
+          overflow: hidden;
+        }
+        .shimmer::after {
+          content: '';
+          position: absolute;
+          top: 0; left: -100%; width: 100%; height: 100%;
+          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+          transform: skewX(-20deg);
+          transition: left 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .shimmer:hover::after { left: 200%; }
+
+        /* ── Glow Pulse ── */
+        @keyframes glowPulse {
+          0%, 100% { box-shadow: 0 0 30px rgba(139,92,246,0.2), 0 0 60px rgba(139,92,246,0.1); }
+          50% { box-shadow: 0 0 40px rgba(139,92,246,0.4), 0 0 80px rgba(139,92,246,0.2); }
+        }
+        .glow-pulse { animation: glowPulse 3s ease-in-out infinite; }
+
+        /* ── Card Hover Lift ── */
+        .bot-card {
+          will-change: transform, box-shadow, border-color;
+          transition: 
+            transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+            box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+            border-color 0.4s ease;
+        }
+        .bot-card:hover {
+          transform: translateY(-10px) scale(1.01);
+          border-color: rgba(167,139,250,0.5);
+        }
+
+        /* ── Gradient Text Animation ── */
+        @keyframes gradientShift {
+          0%, 100% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+        }
+        .gradient-text {
+          background: linear-gradient(135deg, #a78bfa, #e879f9, #06b6d4, #a78bfa);
+          background-size: 300% 300%;
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          animation: gradientShift 4s ease-in-out infinite;
+        }
+
+        /* ── Focus Visible ── */
+        *:focus-visible {
+          outline: 2px solid #a78bfa;
+          outline-offset: 3px;
+          border-radius: 4px;
+        }
+
+        /* ── Scrollbar Styling ── */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(26,26,46,0.5); }
+        ::-webkit-scrollbar-thumb { 
+          background: linear-gradient(180deg, #7c3aed, #c026d3); 
+          border-radius: 4px; 
+          border: 2px solid transparent;
+          background-clip: content-box;
+        }
+        ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #a78bfa, #e879f9); background-clip: content-box; }
+
+        /* ── Layout ── */
+        .container {
+          position: relative;
+          z-index: 1;
+          max-width: 1200px;
+          margin: 0 auto;
+          padding: 64px 20px;
+        }
+
+        .header {
+          text-align: center;
+          margin-bottom: 56px;
+          padding: 20px 0;
+        }
+
+        .header h1 {
+          font-size: clamp(2.5rem, 6vw, 3.75rem);
+          font-weight: 800;
+          letter-spacing: -0.02em;
+          text-shadow: 0 0 40px rgba(167,139,250,0.4), 0 2px 8px rgba(0,0,0,0.4);
+          margin-bottom: 16px;
+        }
+
+        .header p {
+          font-size: 1.1rem;
+          color: rgba(196,167,255,0.75);
+          max-width: 600px;
+          margin: 0 auto;
+          line-height: 1.7;
+        }
+
+        .back-button {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          background: rgba(139,92,246,0.15);
+          border: 1px solid rgba(139,92,246,0.3);
+          color: #e879f9;
+          padding: 12px 24px;
+          border-radius: 12px;
+          text-decoration: none;
+          font-weight: 600;
+          transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+          margin-bottom: 30px;
+          will-change: transform, box-shadow, background;
+        }
+
+        .back-button:hover {
+          background: rgba(139,92,246,0.25);
+          border-color: rgba(139,92,246,0.5);
+          transform: translateY(-2px) scale(1.02);
+          box-shadow: 0 8px 25px rgba(139,92,246,0.3);
+        }
+
+        .back-button:active {
+          transform: translateY(0) scale(0.98);
+        }
+
+        .bots-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+          gap: 24px;
+          margin-bottom: 60px;
+        }
+
+        .bot-card {
+          position: relative;
+          background: linear-gradient(135deg, rgba(30,30,46,0.95) 0%, rgba(45,45,63,0.95) 100%);
+          border: 1px solid rgba(139,92,246,0.25);
+          border-radius: 20px;
+          padding: 32px;
+          backdrop-filter: blur(14px);
+          overflow: visible;
+        }
+
+        .bot-card::before {
+          content: '';
+          position: absolute;
+          top: 0; left: 0; right: 0;
+          height: 4px;
+          background: linear-gradient(90deg, #8b5cf6, #c084fc, #e879f9, #06b6d4, #8b5cf6);
+          background-size: 300% 100%;
+          animation: shimmer 4s linear infinite;
+        }
+
+        @keyframes shimmer {
+          0% { background-position: -300% 0; }
+          100% { background-position: 300% 0; }
+        }
+
+        .bot-header {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          margin-bottom: 20px;
+        }
+
+        .bot-icon {
+          width: 64px;
+          height: 64px;
+          background: linear-gradient(135deg, #7c3aed 0%, #c026d3 100%);
+          border-radius: 16px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1.8rem;
+          box-shadow: 0 8px 24px rgba(124,58,237,0.4);
+          transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .bot-card:hover .bot-icon {
+          transform: scale(1.1) rotate(5deg);
+          box-shadow: 0 12px 32px rgba(124,58,237,0.6);
+        }
+
+        .bot-name {
+          flex: 1;
+          min-width: 0;
+        }
+
+        .bot-name h3 {
+          font-size: 1.3rem;
+          font-weight: 700;
+          color: #e879f9;
+          margin-bottom: 6px;
+          line-height: 1.3;
+        }
+
+        .bot-id {
+          font-family: 'JetBrains Mono', 'Courier New', monospace;
+          background: rgba(139,92,246,0.15);
+          border: 1px solid rgba(139,92,246,0.25);
+          padding: 4px 12px;
+          border-radius: 8px;
+          font-size: 0.8rem;
+          color: #c4b5fd;
+          display: inline-block;
+          letter-spacing: 0.05em;
+        }
+
+        .bot-description {
+          color: rgba(209,213,219,0.9);
+          margin-bottom: 20px;
+          line-height: 1.7;
+          font-size: 0.95rem;
+        }
+
+        .bot-features {
+          list-style: none;
+        }
+
+        .bot-features li {
+          padding: 10px 0;
+          color: rgba(196,167,255,0.7);
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          font-size: 0.88rem;
+          border-bottom: 1px solid rgba(139,92,246,0.1);
+          transition: color 0.2s ease, transform 0.2s ease;
+        }
+        .bot-features li:last-child { border-bottom: none; }
+        .bot-features li:hover {
+          color: #e879f9;
+          transform: translateX(4px);
+        }
+
+        .bot-features li::before {
+          content: '✨';
+          color: #a78bfa;
+          font-size: 1rem;
+          flex-shrink: 0;
+        }
+
+        .optional-badge,
+        .essential-badge,
+        .alternative-badge {
+          display: inline-flex;
+          align-items: center;
+          padding: 4px 12px;
+          border-radius: 999px;
+          font-size: 0.7rem;
+          font-weight: 700;
+          letter-spacing: 0.05em;
+          text-transform: uppercase;
+          margin-left: 8px;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+          white-space: nowrap;
+        }
+
+        .essential-badge {
+          background: linear-gradient(135deg, rgba(34,197,94,0.25) 0%, rgba(20,184,166,0.25) 100%);
+          border: 1px solid rgba(34,197,94,0.4);
+          color: #4ade80;
+        }
+
+        .optional-badge {
+          background: linear-gradient(135deg, rgba(245,158,11,0.25) 0%, rgba(249,115,22,0.25) 100%);
+          border: 1px solid rgba(245,158,11,0.4);
+          color: #fbbf24;
+        }
+
+        .alternative-badge {
+          background: linear-gradient(135deg, rgba(6,182,212,0.25) 0%, rgba(124,58,237,0.25) 100%);
+          border: 1px solid rgba(6,182,212,0.4);
+          color: #67e8f9;
+        }
+
+        .note-section {
+          position: relative;
+          background: rgba(59,130,246,0.08);
+          border: 1px solid rgba(59,130,246,0.22);
+          border-radius: 20px;
+          padding: 32px;
+          margin-top: 40px;
+          overflow: hidden;
+        }
+
+        .note-section::before {
+          content: '';
+          position: absolute;
+          top: 0; left: 0; right: 0;
+          height: 3px;
+          background: linear-gradient(90deg, #3b82f6, #60a5fa, #93c5fd, #3b82f6);
+          background-size: 300% 100%;
+          animation: shimmer 4s linear infinite;
+        }
+
+        .note-section h3 {
+          color: #60a5fa;
+          margin-bottom: 16px;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          font-size: 1.2rem;
+          font-weight: 700;
+        }
+
+        .note-section p {
+          color: rgba(147,197,253,0.9);
+          line-height: 1.8;
+          font-size: 0.9rem;
+        }
+        .note-section strong { color: #93c5fd; }
+
+        /* ── Loading Screen ── */
+        #loading {
+          position: fixed; inset: 0; z-index: 999;
+          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+          background: linear-gradient(135deg, #1e1e2e 0%, #2d1b69 30%, #1a1a2e 60%, #2d2d3f 100%);
+          transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+          overflow: hidden;
+        }
+        #loading.hidden { opacity: 0; pointer-events: none; }
+
+        .loading-ring-container {
+          position: relative;
+          width: 140px;
+          height: 140px;
+        }
+
+        .loading-ring {
+          position: absolute;
+          inset: 0;
+          border-radius: 50%;
+          border: 3px solid transparent;
+          animation: ringSpin 3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+        .loading-ring-1 { border-top-color: #a78bfa; border-right-color: #a78bfa; animation-duration: 2.5s; }
+        .loading-ring-2 { inset: 15px; border-top-color: #e879f9; border-left-color: #e879f9; animation-duration: 2s; animation-direction: reverse; }
+        .loading-ring-3 { inset: 30px; border-top-color: #06b6d4; border-right-color: #06b6d4; animation-duration: 1.5s; }
+        @keyframes ringSpin { to { transform: rotate(360deg); } }
+
+        .loading-logo {
+          width: 100px; height: 100px; border-radius: 20px;
+          box-shadow: 0 10px 40px rgba(124,58,237,0.4), 0 0 60px rgba(124,58,237,0.2), inset 0 0 40px rgba(255,255,255,0.05);
+          animation: logoFloat 4s ease-in-out infinite, logoGlow 3s ease-in-out infinite alternate;
+          will-change: transform, opacity, filter;
+          z-index: 2;
+        }
+        @keyframes logoFloat { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-12px) rotate(2deg); } }
+        @keyframes logoGlow { 
+          0% { box-shadow: 0 10px 40px rgba(124,58,237,0.4), 0 0 60px rgba(124,58,237,0.2), inset 0 0 40px rgba(255,255,255,0.05); }
+          100% { box-shadow: 0 15px 50px rgba(124,58,237,0.6), 0 0 80px rgba(124,58,237,0.35), inset 0 0 60px rgba(255,255,255,0.1); }
+        }
+        .loading-logo.transitioning { animation: logoExitSmooth 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        @keyframes logoExitSmooth {
+          0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); opacity: 1; filter: blur(0); }
+          40% { transform: translate3d(0, 2vh, 0) scale(0.9) rotate(-10deg); opacity: 1; }
+          100% { transform: translate3d(0, -60vh, 0) scale(0.5) rotate(360deg); opacity: 0; filter: blur(4px); }
+        }
+
+        .loading-particles { position: absolute; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+        .loading-particle { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #a78bfa; opacity: 0; animation: particleRise 3s ease-in-out infinite; }
+        @keyframes particleRise { 0% { transform: translateY(0) scale(0); opacity: 0; } 10% { opacity: 1; transform: translateY(-20px) scale(1); } 90% { opacity: 1; transform: translateY(-120px) scale(0.5); } 100% { opacity: 0; transform: translateY(-150px) scale(0); } }
+
+        .loading-text { text-align: center; }
+        .loading-text h2 { font-size: 1.5rem; font-weight: 700; color: #fff; letter-spacing: 0.02em; }
+        .loading-text p { font-size: 0.75rem; color: rgba(196,167,255,0.6); margin-top: 4px; letter-spacing: 0.15em; text-transform: uppercase; }
+
+        .loading-bar { width: 220px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+        .loading-bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #7c3aed, #c026d3, #06b6d4); background-size: 200% 100%; animation: barFill 2s cubic-bezier(0.4, 0, 0.2, 1) forwards, barShift 1.5s linear infinite; border-radius: 999px; box-shadow: 0 0 20px rgba(124,58,237,0.6); }
+        @keyframes barFill { to { width: 100%; } }
+        @keyframes barShift { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+
+        .dots { display: flex; gap: 6px; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: #a78bfa; animation: bounce 0.6s cubic-bezier(0.5, 0.05, 1, 0.5) infinite alternate; }
+        .dot:nth-child(2) { animation-delay: 0.15s; }
+        .dot:nth-child(3) { animation-delay: 0.3s; }
+        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+
+        .loading-ring-container, .loading-text, .dots, .loading-bar { transition: opacity 0.4s ease, transform 0.4s ease; will-change: opacity, transform; }
+
+        @media (max-width: 768px) {
+          .header h1 { font-size: 2rem; }
+          .bots-grid { grid-template-columns: 1fr; gap: 20px; }
+          .bot-card { padding: 24px; }
+          .container { padding: 40px 16px; }
+        }
+
+        @media (max-width: 480px) {
+          .bot-header { flex-direction: column; text-align: center; gap: 12px; }
+          .bot-icon { width: 56px; height: 56px; font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+
+  <div id="loading">
+    <div class="loading-ring-container">
+      <div class="loading-ring loading-ring-1"></div>
+      <div class="loading-ring loading-ring-2"></div>
+      <div class="loading-ring loading-ring-3"></div>
+    </div>
+    <img src="Logo_pagina.png" alt="Bot Buy Logo" class="loading-logo" id="loadingLogo">
+    <div class="loading-particles" id="loadingParticles"></div>
+    <div class="loading-text">
+      <h2 class="text-reveal"><span>C</span><span>a</span><span>r</span><span>g</span><span>a</span><span>n</span><span>d</span><span>o</span> <span>B</span><span>o</span><span>t</span><span>s</span> <span>E</span><span>s</span><span>e</span><span>n</span><span>c</span><span>i</span><span>a</span><span>l</span><span>e</span><span>s</span></h2>
+      <p class="text-reveal"><span>B</span><span>o</span><span>t</span> <span>B</span><span>u</span><span>y</span></p>
+    </div>
+    <div class="loading-bar">
+      <div class="loading-bar-fill" id="loadingBarFill"></div>
+    </div>
+    <div class="dots">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+  </div>
+
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
+  <div class="container">
+    <div class="header reveal">
+      <h1 class="gradient-text">Bots Esenciales</h1>
+      <p class="reveal stagger-1">Los bots fundamentales para tu servidor de Discord</p>
+    </div>
+
+    <a href="index.html" class="back-button magnetic-btn reveal stagger-2">
+      ← Volver a Bot Buy
+    </a>
+
+    <div class="bots-grid" id="botsGrid">
+      <div class="bot-card reveal stagger-1 float-subtle shimmer">
+        <div class="bot-header">
+          <div class="bot-icon">🌌</div>
+          <div class="bot-name">
+            <h3>Astro <span class="essential-badge">Esencial</span></h3>
+            <span class="bot-id">#6712</span>
+          </div>
+        </div>
+        <div class="bot-description">
+          Generador de canales de voz dinámicos creados por el bot, no pre-definidos. Crea canales de VC automáticamente según la necesidad.
+        </div>
+        <ul class="bot-features">
+          <li>Canales de voz temporales</li>
+          <li>Sistema automático de creación</li>
+          <li>Configuración flexible</li>
+          <li>Gestión de canales inactivos</li>
+        </ul>
+      </div>
+
+      <div class="bot-card reveal stagger-2 float-subtle shimmer">
+        <div class="bot-header">
+          <div class="bot-icon">🎫</div>
+          <div class="bot-name">
+            <h3>Guild Manager <span class="essential-badge">Esencial</span></h3>
+            <span class="bot-id">#8102</span>
+          </div>
+        </div>
+        <div class="bot-description">
+          Sistema completo de tickets para la gestión de soporte y consultas. Alternativa a Ticket King con más funcionalidades.
+        </div>
+        <ul class="bot-features">
+          <li>Sistema de tickets avanzado</li>
+          <li>Soporte multimedia</li>
+          <li>Transcripciones automáticas</li>
+          <li>Panel de administración</li>
+        </ul>
+      </div>
+
+      <div class="bot-card reveal stagger-3 float-subtle shimmer">
+        <div class="bot-header">
+          <div class="bot-icon">⚡</div>
+          <div class="bot-name">
+            <h3>Zira <span class="essential-badge">Esencial</span></h3>
+            <span class="bot-id">#9472</span>
+          </div>
+        </div>
+        <div class="bot-description">
+          Sistema de auto-roles automático. Asigna roles a los miembros según criterios predefinidos o al entrar al servidor.
+        </div>
+        <ul class="bot-features">
+          <li>Auto-roles configurables</li>
+          <li>Sistema de reacciones</li>
+          <li>Roles por nivel y actividad</li>
+          <li>Integración con otros bots</li>
+        </ul>
+      </div>
+
+      <div class="bot-card reveal stagger-4 float-subtle shimmer">
+        <div class="bot-header">
+          <div class="bot-icon">🔐</div>
+          <div class="bot-name">
+            <h3>Appy <span class="optional-badge">Opcional</span></h3>
+            <span class="bot-id">#0756</span>
+          </div>
+        </div>
+        <div class="bot-description">
+          Sistema de whitelist y verificación. Ideal para servidores que necesitan controlar el acceso de miembros.
+        </div>
+        <ul class="bot-features">
+          <li>Sistema de whitelist</li>
+          <li>Verificación de usuarios</li>
+          <li>Control de acceso</li>
+          <li>Protección contra raids</li>
+        </ul>
+      </div>
+
+      <div class="bot-card reveal stagger-5 float-subtle shimmer">
+        <div class="bot-header">
+          <div class="bot-icon">📊</div>
+          <div class="bot-name">
+            <h3>Invite Tracker <span class="optional-badge">Opcional</span></h3>
+            <span class="bot-id">#0478</span>
+          </div>
+        </div>
+        <div class="bot-description">
+          Sistema de seguimiento de invitaciones. Monitoriza quién invita a nuevos miembros y las estadísticas del servidor.
+        </div>
+        <ul class="bot-features">
+          <li>Seguimiento de invitaciones</li>
+          <li>Estadísticas detalladas</li>
+          <li>Sistema de recompensas</li>
+          <li>Anti-invite falso</li>
+        </ul>
+      </div>
+
+      <div class="bot-card reveal stagger-6 float-subtle shimmer">
+        <div class="bot-header">
+          <div class="bot-icon">💰</div>
+          <div class="bot-name">
+            <h3>UnbelievaBoat <span class="essential-badge">Esencial</span></h3>
+            <span class="bot-id">#1046</span>
+          </div>
+        </div>
+        <div class="bot-description">
+          Sistema completo de economía para tu servidor. Moneda virtual, tiendas, y sistema de recompensas.
+        </div>
+        <ul class="bot-features">
+          <li>Sistema de economía</li>
+          <li>Tienda virtual</li>
+          <li>Recompensas diarias</li>
+          <li>Rankings de riqueza</li>
+        </ul>
+      </div>
+
+      <div class="bot-card reveal stagger-7 float-subtle shimmer">
+        <div class="bot-header">
+          <div class="bot-icon">👋</div>
+          <div class="bot-name">
+            <h3>Nekotina <span class="essential-badge">Esencial</span></h3>
+            <span class="bot-id">#0608</span>
+          </div>
+        </div>
+        <div class="bot-description">
+          Sistema de bienvenidas y despedidas personalizable. Mensajes automáticos para nuevos miembros y salidas.
+        </div>
+        <ul class="bot-features">
+          <li>Mensajes de bienvenida</li>
+          <li>Despedidas automáticas</li>
+          <li>Mensajes personalizados</li>
+          <li>Integración con imágenes</li>
+        </ul>
+      </div>
+
+      <div class="bot-card reveal stagger-8 float-subtle shimmer glow-pulse">
+        <div class="bot-header">
+          <div class="bot-icon">🎉</div>
+          <div class="bot-name">
+            <h3>Unify <span class="alternative-badge">Alternativa</span></h3>
+            <span class="bot-id">#5768</span>
+          </div>
+        </div>
+        <div class="bot-description">
+          Alternativa a Nekotina para sistema de bienvenidas. Ofrece funciones similares con un enfoque diferente.
+        </div>
+        <ul class="bot-features">
+          <li>Bienvenidas personalizadas</li>
+          <li>Sistema de roles automáticos</li>
+          <li>Configuración avanzada</li>
+          <li>Integración múltiple</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note-section reveal">
+      <h3>📋 Notas Importantes</h3>
+      <p>
+        <strong>Bots Esenciales:</strong> Astro, Guild Manager, Zira, UnbelievaBoat, Nekotina son considerados fundamentales para un servidor completo.<br><br>
+        <strong>Bots Opcionales:</strong> Appy y Invite Tracker son recomendados pero no esenciales, dependen de las necesidades específicas de tu servidor.<br><br>
+        <strong>Alternativas:</strong> Unify puede usarse como alternativa a Nekotina para el sistema de bienvenidas.<br><br>
+        <strong>Configuración:</strong> Todos estos bots requieren configuración inicial y permisos adecuados para funcionar correctamente.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const loadingLogo = document.getElementById('loadingLogo');
+      const loadingScreen = document.getElementById('loading');
+      const loadingBarFill = document.getElementById('loadingBarFill');
+      const loadingParticles = document.getElementById('loadingParticles');
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const LOADING_START_DELAY = prefersReducedMotion ? 150 : 1100;
+      const LOADING_HIDE_DELAY = prefersReducedMotion ? 450 : 2550;
+
+      function createLoadingParticles() {
+        if (prefersReducedMotion || !loadingParticles) return;
+        for (let i = 0; i < 15; i++) {
+          const particle = document.createElement('div');
+          particle.className = 'loading-particle';
+          particle.style.left = Math.random() * 100 + '%';
+          particle.style.animationDelay = Math.random() * 3 + 's';
+          particle.style.background = ['#a78bfa', '#e879f9', '#06b6d4', '#fbbf24', '#4ade80'][Math.floor(Math.random() * 5)];
+          particle.style.width = particle.style.height = (Math.random() * 4 + 2) + 'px';
+          loadingParticles.appendChild(particle);
+        }
+      }
+
+      function hideLoadingScreen() {
+        if (!loadingScreen) return;
+        loadingScreen.classList.add('hidden');
+      }
+
+      function startLoadingSequence() {
+        if (loadingLogo && !prefersReducedMotion) {
+          createLoadingParticles();
+          if (loadingBarFill) loadingBarFill.style.width = '100%';
+          loadingLogo.classList.add('transitioning');
+
+          const secondaryElements = document.querySelectorAll('.loading-ring-container, .loading-text, .dots, .loading-bar');
+          secondaryElements.forEach((el, i) => {
+            setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(10px)'; }, i * 50);
+          });
+
+          setTimeout(() => {
+            loadingLogo.classList.add('transitioning');
+            setTimeout(() => { hideLoadingScreen(); }, 800);
+          }, 600);
+        } else {
+          if (loadingBarFill) loadingBarFill.style.width = '100%';
+          setTimeout(hideLoadingScreen, LOADING_HIDE_DELAY);
+        }
+      }
+
+      if (prefersReducedMotion) {
+        if (loadingBarFill) loadingBarFill.style.width = '100%';
+        hideLoadingScreen();
+      } else {
+        setTimeout(startLoadingSequence, LOADING_START_DELAY);
+      }
+
+      // ── Particle System ──
+      const canvas = document.getElementById('particles-canvas');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+      let particles = [];
+      let animationId = null;
+
+      function resizeCanvas() {
+        if (!canvas) return;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      class Particle {
+        constructor() { this.reset(); }
+        reset() {
+          this.x = Math.random() * canvas.width;
+          this.y = Math.random() * canvas.height;
+          this.size = Math.random() * 2 + 0.5;
+          this.speedX = (Math.random() - 0.5) * 0.3;
+          this.speedY = (Math.random() - 0.5) * 0.3;
+          this.opacity = Math.random() * 0.5 + 0.1;
+          const colors = ['#a78bfa', '#e879f9', '#06b6d4', '#fbbf24', '#4ade80', '#c4b5fd'];
+          this.color = colors[Math.floor(Math.random() * colors.length)];
+        }
+        update() {
+          this.x += this.speedX;
+          this.y += this.speedY;
+          if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+        }
+        draw() {
+          ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = this.color; ctx.globalAlpha = this.opacity; ctx.fill(); ctx.globalAlpha = 1;
+        }
+      }
+
+      function initParticles() {
+        if (!canvas || !ctx || prefersReducedMotion) return;
+        particles = [];
+        const count = Math.min(70, Math.floor((canvas.width * canvas.height) / 18000));
+        for (let i = 0; i < count; i++) particles.push(new Particle());
+      }
+
+      function animateParticles() {
+        if (!canvas || !ctx || prefersReducedMotion) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 120) {
+              ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.strokeStyle = particles[i].color; ctx.globalAlpha = (1 - dist / 120) * 0.12; ctx.lineWidth = 0.5; ctx.stroke();
+              ctx.globalAlpha = 1;
+            }
+          }
+        }
+        animationId = requestAnimationFrame(animateParticles);
+      }
+
+      if (!prefersReducedMotion && canvas) {
+        resizeCanvas(); initParticles(); animateParticles();
+        window.addEventListener('resize', () => { resizeCanvas(); initParticles(); });
+      }
+
+      // ── IntersectionObserver for Scroll Reveal ──
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            const staggered = entry.target.querySelectorAll('.stagger-1, .stagger-2, .stagger-3, .stagger-4, .stagger-5, .stagger-6, .stagger-7, .stagger-8');
+            staggered.forEach((el, i) => setTimeout(() => el.classList.add('visible'), i * 50));
+            const textReveals = entry.target.querySelectorAll('.text-reveal');
+            textReveals.forEach(tr => tr.classList.add('visible'));
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+      document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale, .text-reveal').forEach(el => revealObserver.observe(el));
+
+      // ── Magnetic Buttons ──
+      document.querySelectorAll('.magnetic-btn').forEach(btn => {
+        let rafId = null;
+        btn.addEventListener('mousemove', (e) => {
+          if (prefersReducedMotion) return;
+          const x = e.offsetX - btn.offsetWidth / 2;
+          const y = e.offsetY - btn.offsetHeight / 2;
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(() => { btn.style.transform = `translate(${x * 0.25}px, ${y * 0.25}px) scale(1.03)`; });
+        });
+        btn.addEventListener('mouseleave', () => { if (rafId) cancelAnimationFrame(rafId); btn.style.transform = 'translate(0, 0) scale(1)'; });
+        btn.addEventListener('mousedown', () => { btn.style.transform = 'translate(0, 0) scale(0.95)'; });
+        btn.addEventListener('mouseup', () => { btn.style.transform = 'translate(0, 0) scale(1.03)'; });
+      });
+
+      // ── Scroll Progress Bar ──
+      const scrollProgress = document.getElementById('scrollProgress');
+      function updateScrollProgress() {
+        if (!scrollProgress) return;
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = (scrollTop / docHeight) * 100;
+        scrollProgress.style.transform = `scaleX(${progress / 100})`;
+        scrollProgress.setAttribute('aria-valuenow', Math.round(progress));
+      }
+      window.addEventListener('scroll', updateScrollProgress, { passive: true });
+      updateScrollProgress();
+
+      // ── Card Tilt Effect ──
+      document.querySelectorAll('.bot-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          if (prefersReducedMotion) return;
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const centerX = rect.width / 2;
+          const centerY = rect.height / 2;
+          const rotateX = (y - centerY) / 25;
+          const rotateY = (centerX - x) / 25;
+          card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-10px) scale(1.01)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0) scale(1)';
+        });
+      });
+
+      // ── Smooth scroll for anchor links ──
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+          const targetId = this.getAttribute('href');
+          if (targetId === '#') return;
+          const target = document.querySelector(targetId);
+          if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); history.pushState(null, '', targetId); }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
